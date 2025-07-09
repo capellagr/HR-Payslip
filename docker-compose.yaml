@@ -1,0 +1,21 @@
+services:
+#Tạo container cho api salary dispatcher
+  salary_dispatcher_api:
+    image: img_salary_dispatcher_api:latest
+    container_name: ctn_salary_dispatcher
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - /mnt/cpg_salary_dispatcher/container_data/salary_dispatcher_api:/app/myapplication
+    environment:
+      - QUEUE_INTERVAL_TIME=300
+    ports:
+      - "8023:8023"
+    networks:
+      - salary_dispatcher_network
+    restart: unless-stopped
+
+networks:
+  salary_dispatcher_network:
+    external: true
