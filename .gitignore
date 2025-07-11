@@ -74,3 +74,9 @@ Icon?
 # dotenv
 .env
 .env.*
+_src/__pycache__/main.cpython-312.pyc
+_src/Apis/__pycache__/salary_dispatcher_router.cpython-312.pyc
+_src/__pycache__/main.cpython-312.pyc
+_src/Applications/__pycache__/excel_reader.cpython-312.pyc
+_src/Models/__pycache__/constants.cpython-312.pyc
+_src/Models/__pycache__/salary_dto.cpython-312.pyc
