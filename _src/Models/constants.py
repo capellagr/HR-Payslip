@@ -5,6 +5,24 @@ APP_DESCRIPTION = "CPG Salary Dispatcher API"
 APP_VERSION = "1.0.0" 
 
 @dataclass
+class EmailConfigure:
+    SMTP_SERVER: str = "smtp.office365.com"
+    SMTP_PORT: int = 587
+    MAIN_TYPE: str = "application"
+    SUB_TYPE: str = "pdf"
+    HTML_BODY: str = """
+    <html>
+        <body>
+            <b>Kính gửi: Anh/Chị,</b>
+            <p>Phòng Quản trị Nhân sự xin gửi Anh/Chị Phiếu lương tháng {month} năm {year} được bảo mật bằng mật khẩu để đảm bảo an toàn thông tin. Để xem thông tin chi tiết các khoản thu nhập, khấu trừ phát sinh trong kỳ, Anh/Chị vui lòng nhập mật khẩu là số CMND/CCCD cá nhân hoặc số hộ chiếu</p>
+            <p>Trường hợp cần được làm rõ thông tin, Anh/Chị vui lòng liên hệ đầu mối hỗ trợ của Phòng Quản trị Nhân sự để được giải đáp.</p>
+            <p>Đầu mối hỗ trợ: Ms Hoàng Thị Hường - Tel: 0982359689 – Email: huong.ht@capella.com.vn</p>
+            <p>Trân trọng cảm ơn./.</p>
+        </body>
+    </html>
+"""
+
+@dataclass
 class TitleSalaryExcel:
     STT = "STT"
     EMPLOYEE_CODE = "Mã nhân viên"
@@ -36,3 +54,4 @@ class TitleSalaryExcel:
     NET_SALARY = "Thực lĩnh"
     FILE_SUBJECT = "Tên file/Subject"
     CCCD = "Số CCCD"
+    MONTH = "Tháng"

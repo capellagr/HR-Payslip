@@ -1,10 +1,10 @@
 import pandas as pd
 from io import BytesIO
-from typing import List, Dict
+from typing import List
 from Models.salary_dto import SalaryDTO
 from Models.constants import TitleSalaryExcel as title
 
-async def read_excel(file_bytes: bytes) -> List[SalaryDTO]:
+def read_excel(file_bytes: bytes) -> List[SalaryDTO]:
     "Reads an Excel file and returns a list of SalaryDTO objects."
 
     excelData = pd.read_excel(BytesIO(file_bytes), engine='openpyxl')
@@ -40,7 +40,9 @@ async def read_excel(file_bytes: bytes) -> List[SalaryDTO]:
             other_recoveries=row[title.OTHER_RECOVERIES],
             net_salary=row[title.NET_SALARY],
             file_subject=row[title.FILE_SUBJECT],
-            CCCD=row[title.CCCD]
+            CCCD=row[title.CCCD],
+            month= row[title.MONTH].month,  # Extract month from date
+            year=row[title.MONTH].year  # Extract year from date
         )
         salary_dtos.append(salary_dto)
         

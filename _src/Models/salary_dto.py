@@ -33,3 +33,5 @@ class SalaryDTO:
     net_salary :float #tong so tien thuc linh
     file_subject:str #ten file
     CCCD:str #so chung minh nhan dan
+    month:int #thang
+    year:int #nam
