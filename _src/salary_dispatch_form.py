@@ -72,10 +72,10 @@ password_entry.grid(row=1, column=1, **padding)
 # File Excel
 tk.Label(frame, text="File Excel*:").grid(row=2, column=0, sticky="e", **padding)
 tk.Entry(frame, textvariable=file_name_var, width=30, state="readonly").grid(row=2, column=1, sticky="w", padx=(10,0))
-tk.Button(frame, text="Duyệt...", command=browse_and_read_file, bg="#87CEFA").grid(row=2, column=1, sticky="e", padx=(0,10))
+tk.Button(frame, text="Chọn...", command=browse_and_read_file, bg="#87CEFA").grid(row=2, column=1, sticky="e", padx=(0,10))
 
 # Gửi Email
-tk.Button(frame, text="Gửi Email", command=send_email, bg="#87CEFA", width=20).grid(row=4, column=0, columnspan=2, pady=20)
+tk.Button(frame, text="Gửi Email", command=send_email, bg="#87CEFA", width=15).grid(row=4, column=0, columnspan=2, pady=20)
 
 root.mainloop()
 
