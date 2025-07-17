@@ -342,18 +342,18 @@ class PayslipGenerator:
                 results.append((f"error_{salary_dto.employee_code}.txt", str(e).encode()))
         return results
     
-    def save_payslip(self, salary_dto: SalaryDTO, output_path: str = None, use_password: bool = True) -> bool:
-        """Save payslip to file với tùy chọn mật khẩu"""
+
+    @staticmethod
+    def save_payslip(folder_path:str, second_foder_name:str, payslips: List[tuple]) -> bool:
+        """Save payslip to file"""
         try:
-            pdf_content = self.generate_pdf(salary_dto, use_password)
-            
-            # Nếu không có output_path, tự động tạo tên file
-            if output_path is None:
-                output_path = f"{salary_dto.file_subject}_{salary_dto.employee_fullname}.pdf"
-            
-            with open(output_path, 'wb') as f:
-                f.write(pdf_content)
-            print(f"✅ Saved payslip: {output_path}")
+            for paylip in payslips:
+                filename, filecontent = paylip
+                file_path = f"{folder_path}/{second_foder_name}/{filename}"
+                os.makedirs(os.path.dirname(file_path), exist_ok=True)
+                with open(file_path, 'wb') as f:
+                    f.write(filecontent)
+
             return True
         except Exception as e:
             print(f"Error saving payslip: {e}")

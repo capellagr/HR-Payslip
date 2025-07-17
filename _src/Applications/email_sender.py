@@ -4,8 +4,10 @@ from Models.constants import EmailConfigure as ec
 from Models.salary_dto import SalaryDTO
 from typing import List
 from io import BytesIO
-from openpyxl.styles import PatternFill, Font, Border, Side
+from openpyxl.styles import PatternFill, Font, Border, Side, Alignment
+from openpyxl.utils import get_column_letter
 from openpyxl import load_workbook
+from tkinter import messagebox
 
 def send_mail_and_write_excel_status(
         salary_dtos:List[SalaryDTO],
@@ -23,6 +25,9 @@ def send_mail_and_write_excel_status(
     status_col = max_col + 1
     notification_col = status_col + 1
 
+    ws.column_dimensions[get_column_letter(status_col)].width = 20
+    ws.column_dimensions[get_column_letter(notification_col)].width = 80
+
     header_fill = PatternFill(start_color="daf2d0", end_color="daf2d0", fill_type="solid")
     header_font = Font(name='Times New Roman')
     thin_border = Border(
@@ -37,11 +42,13 @@ def send_mail_and_write_excel_status(
     status_header_cell.fill = header_fill
     status_header_cell.font = header_font
     status_header_cell.border = thin_border
+    status_header_cell.alignment = Alignment(horizontal='center')
     # Ghi tiêu đề cột Thông Báo
     notification_header_cell =  ws.cell(row=1, column=notification_col, value='Thông báo lỗi')
     notification_header_cell.fill = header_fill
     notification_header_cell.font = header_font
     notification_header_cell.border = thin_border
+    notification_header_cell.alignment = Alignment(horizontal='center')
 
     # Định dạng font và màu sắc
     font_success = Font(color="006100", bold=True)
@@ -65,18 +72,30 @@ def send_mail_and_write_excel_status(
                     month=salary_dto.month,
                     year=salary_dto.year
                 )
+            
+            # bắt lỗi xác thực và phân quyền
+            if msg == "535":
+                messagebox.showerror("Lỗi xác thực", "Tài khoản hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.")
+                return None
+            elif msg == "550":
+                messagebox.showerror("Lỗi phân quyền","Tài khoản không có quyền gửi email. Vui lòng kiểm tra lại.")
+                return None
+            
             status = 'OK' if len(msg) == 0 else 'NOK'
 
         # Ghi thông tin vào ô trạng thái
         status_cell = ws.cell(row=row, column=status_col, value=status)
         status_cell.font = font_success if status == 'OK' else font_fail
         status_cell.border = thin_border
+        status_cell.alignment = Alignment(horizontal='center')
         # Ghi thông tin vào ô thông báo
         notification_cell = ws.cell(row=row, column=notification_col, value=msg)
         notification_cell.border = thin_border
+        notification_cell.alignment = Alignment(wrap_text=True)
 
     else:
-        print("❌ Mismatch between salary records and generated payslips")
+        messagebox.showerror("Lỗi", "Số lượng bản ghi lương và dữ liệu danh sách phiếu lương không khớp. Vui lòng báo cáo với quản trị viên")
+        exit(1)
 
     # Write the updated DataFrame back to an Excel file
     output_stream = BytesIO()
@@ -118,6 +137,10 @@ def send_email_with_attachment(
             smtp.send_message(msg)
         return ""
     except Exception as e:
+        if( hasattr(e, 'smtp_code') and e.smtp_code == 535):
+            return "535"
+        elif hasattr(e, 'smtp_code') and e.smtp_code == 550:
+            return "550"
         return f"Lỗi gửi mail: {e}" 
 
 
