@@ -12,10 +12,16 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from Models.salary_dto import SalaryDTO
 import PyPDF2
 import io
+import tempfile
+from reportlab.lib.enums import TA_RIGHT
+from reportlab.lib import colors
+from reportlab.lib.units import mm
+from reportlab.pdfbase.pdfmetrics import registerFontFamily
 
 # Đăng ký font Times New Roman và Times New Roman Bold
 pdfmetrics.registerFont(TTFont('TimesNewRoman', 'C:/Windows/Fonts/times.ttf'))
 pdfmetrics.registerFont(TTFont('TimesNewRoman-Bold', 'C:/Windows/Fonts/timesbd.ttf'))
+pdfmetrics.registerFont(TTFont('TimesNewRoman-Italic', 'C:/Windows/Fonts/timesi.ttf'))
 
 class PayslipGenerator:
     def __init__(self):
@@ -117,11 +123,7 @@ class PayslipGenerator:
     
     def create_pdf(self, salary_dto: SalaryDTO) -> bytes:
         """Create PDF payslip using ReportLab, layout giống mẫu ảnh"""
-        import tempfile
-        from reportlab.lib.enums import TA_RIGHT
-        from reportlab.platypus import Table, TableStyle, Paragraph, Spacer
-        from reportlab.lib import colors
-        from reportlab.lib.units import mm
+        
 
         with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as tmp_file:
             tmp_path = tmp_file.name
@@ -130,12 +132,20 @@ class PayslipGenerator:
             doc = SimpleDocTemplate(tmp_path, pagesize=A4, leftMargin=18*mm, rightMargin=18*mm, topMargin=12*mm, bottomMargin=12*mm)
             story = []
             
+            registerFontFamily(
+                'TimesNewRoman',
+                normal='TimesNewRoman',
+                bold='TimesNewRoman-Bold',
+                italic='TimesNewRoman-Italic',
+                boldItalic='TimesNewRoman-BoldItalic'
+            )
+
             greeting_style = ParagraphStyle('greeting', 
                 fontSize=11, 
                 leading=15, 
                 fontName='TimesNewRoman-Bold', 
                 spaceAfter=4)
-            greeting = Paragraph('Kính gửi: Anh/chị {},'.format(salary_dto.employee_fullname), greeting_style)
+            greeting = Paragraph(f'Kính gửi: Anh/chị {salary_dto.employee_fullname},', greeting_style)
             story.append(greeting)
             
             header_style = ParagraphStyle('header', 
@@ -143,7 +153,6 @@ class PayslipGenerator:
                 leading=15, 
                 fontName='TimesNewRoman', 
                 spaceAfter=8)
-            
             header_text = 'Phòng Quản trị Nhân sự - Ban Quản trị Nguồn Nhân lực trân trọng gửi tới anh/chị thông tin chi tiết về thu nhập <b>tháng {}/{}</b>, cụ thể như sau:'.format(salary_dto.month, salary_dto.year)
             story.append(Paragraph(header_text, header_style))
 
@@ -371,8 +380,8 @@ class PayslipGenerator:
 
             # Chú thích cuối trang với border - liền với section trước
             note = (
-                'Mọi thắc mắc Anh/chị vui lòng liên hệ Ms Hoàng Thị Hương – Tel: 0982359689 – Email: '
-                '<a href="mailto:huong.ht@cpgvella.com.vn"><font color="#0000ff">huong.ht@cpgvella.com.vn</font></a>.<br/>'
+                '<i>Mọi thắc mắc Anh/chị vui lòng liên hệ Ms Hoàng Thị Hương – Tel: 0982359689 – Email: </i>'
+                '<i><a href="mailto:huong.ht@cpgvella.com.vn"><font color="#0000ff">huong.ht@cpgvella.com.vn</font></a></i>.<br/>'
                 '<i>CBNV có trách nhiệm bảo mật phần lương chi tiết của mình. Trường hợp tiết lộ cho bên thứ 3 hoặc cố tình tìm hiểu lương của người khác sẽ bị xử lý kỷ luật như trường hợp tiết lộ bí mật kinh doanh của Công ty./.</i>'
             )
             
