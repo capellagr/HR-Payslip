@@ -56,6 +56,7 @@ def send_email():
 
         if not email or not password or not email_from or not file_bytes or not folder_path:
             messagebox.showerror("Lỗi", "Vui lòng điền đầy đủ thông tin.")
+            loader_window.destroy()
             return
 
         try:
@@ -134,6 +135,7 @@ def set_autofill():
         email_from_entry.insert(0, appconfig_result.email_from)
         username_entry.insert(0, appconfig_result.username)
         short_path_var.set(appconfig_result.folder_save_pdf)
+        folder_path_var.set(appconfig_result.folder_save_pdf)
 
 
 # Khung trung tâm để căn giữa
