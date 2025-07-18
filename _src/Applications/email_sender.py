@@ -14,6 +14,7 @@ def send_mail_and_write_excel_status(
         payslips: List[tuple],
         mailuser: str,
         mailpass: str,
+        mailfrom:str,
         file_bytes: bytes
 ) -> bytes:
     #Read Excel file
@@ -63,6 +64,7 @@ def send_mail_and_write_excel_status(
 
             msg: str = ""
             msg = send_email_with_attachment(
+                    from_address=mailfrom,
                     sender_email=mailuser,
                     sender_password=mailpass,
                     recipient_email=salary_dto.employee_email,
@@ -75,10 +77,12 @@ def send_mail_and_write_excel_status(
             
             # bắt lỗi xác thực và phân quyền
             if msg == "535":
-                messagebox.showerror("Lỗi xác thực", "Tài khoản hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.")
+                messagebox.showerror("Lỗi", "Tài khoản hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.")
                 return None
             elif msg == "550":
-                messagebox.showerror("Lỗi phân quyền","Tài khoản không có quyền gửi email. Vui lòng kiểm tra lại.")
+                messagebox.showerror("Lỗi","Tài khoản không có quyền gửi email. Vui lòng kiểm tra lại.")
+            elif msg == "554":
+                messagebox.showerror("Lỗi",f"Tài khoản {mailuser} không cho phép gửi email bằng địa chỉ {mailfrom}. Vui lòng kiểm tra lại.")
                 return None
             
             status = 'OK' if len(msg) == 0 else 'NOK'
@@ -105,6 +109,7 @@ def send_mail_and_write_excel_status(
 
 # Sends an email with an attachment using SMTP
 def send_email_with_attachment(
+        from_address:str,
         sender_email: str,
         sender_password: str,
         recipient_email: str,
@@ -115,7 +120,7 @@ def send_email_with_attachment(
         year: int
 ) -> str:
     msg = EmailMessage()
-    msg['From'] = sender_email
+    msg['From'] = from_address if from_address else sender_email
     msg['To'] = recipient_email
     msg['Subject'] = subject
     msg.set_content(ec.HTML_BODY.format(month=month, year=year), subtype='html')
@@ -137,10 +142,8 @@ def send_email_with_attachment(
             smtp.send_message(msg)
         return ""
     except Exception as e:
-        if( hasattr(e, 'smtp_code') and e.smtp_code == 535):
-            return "535"
-        elif hasattr(e, 'smtp_code') and e.smtp_code == 550:
-            return "550"
+        if( hasattr(e, 'smtp_code') and (e.smtp_code == 535 or e.smtp_code == 550 or e.smtp_code == 554)):
+            return str(e.smtp_code)
         return f"Lỗi gửi mail: {e}" 
 
 

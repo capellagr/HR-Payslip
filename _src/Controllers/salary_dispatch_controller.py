@@ -3,7 +3,7 @@ from Applications.payslip_generator import PayslipGenerator
 from Applications.email_sender import send_mail_and_write_excel_status
 from tkinter import messagebox
 
-def send_salary_notification(mailuser:str, mailpass:str, folder_path:str, file_bytes: bytes)-> bytes:
+def send_salary_notification(mailuser:str, mailpass:str, mailfrom:str, folder_path:str, file_bytes: bytes)-> bytes:
     try:
         # Read Excel file
         salary_dtos = read_excel(file_bytes)
@@ -23,6 +23,7 @@ def send_salary_notification(mailuser:str, mailpass:str, folder_path:str, file_b
             payslips=payslips,
             mailuser=mailuser,
             mailpass=mailpass,
+            mailfrom=mailfrom,
             file_bytes=file_bytes
         )
 

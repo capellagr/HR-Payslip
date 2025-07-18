@@ -1,12 +1,13 @@
 import tkinter as tk
-from tkinter import filedialog, messagebox
+from tkinter import filedialog, messagebox, ttk
 import os
+import threading
 from Controllers.salary_dispatch_controller import send_salary_notification
 
 #Khơi tạo giao diện
 root = tk.Tk()
 root.title("Gửi email thông báo bảng lương")
-root.geometry("400x200")
+root.geometry("400x250")
 root.resizable(False, False)
 
 # Biến lưu dữ liệu
@@ -15,41 +16,70 @@ short_path_var = tk.StringVar()
 folder_path_var = tk.StringVar()
 file_bytes_var = tk.Variable()
 
+#tạo popup
+def show_loader_popup():
+    loader_win = tk.Toplevel(root)
+    loader_win.title("Đang xử lý...")
+    loader_win.geometry("250x80")
+    loader_win.resizable(False, False)
+    loader_win.grab_set()  # chặn tương tác với cửa sổ chính
+    loader_win.protocol("WM_DELETE_WINDOW", lambda: None)  # chặn tắt thủ công
+
+    tk.Label(loader_win, text="Đang xử lý, vui lòng chờ...").pack(pady=10)
+    pb = ttk.Progressbar(loader_win, mode='indeterminate')
+    pb.pack(padx=20, fill='x')
+    pb.start()
+
+    return loader_win
+
 def send_email():
-    email = email_entry.get()
-    password = password_entry.get()
-    folder_path = folder_path_var.get()
-    file_bytes = file_bytes_var.get()
+    # tạo popup
+    loader_window = show_loader_popup()
 
-    if not email or not password or not file_bytes or not folder_path:
-        messagebox.showerror("Lỗi", "Vui lòng điền đầy đủ thông tin.")
-        return
+    #Tạo hàm xử lý logic trong thread
+    def run_task():
+        email = email_entry.get()
+        password = password_entry.get()
+        email_from = email_from_entry.get()
+        folder_path = folder_path_var.get()
+        file_bytes = file_bytes_var.get()
 
-    try:
-        
-        #gửi email
-        bytes_result = send_salary_notification(
-            mailuser=email, 
-            mailpass=password, 
-            folder_path=folder_path, 
-            file_bytes=file_bytes)
-        if bytes_result is None:
+        if not email or not password or not email_from or not file_bytes or not folder_path:
+            messagebox.showerror("Lỗi", "Vui lòng điền đầy đủ thông tin.")
             return
-        
-         # Lưu kết quả vào Excel
-        save_path = filedialog.asksaveasfilename(
-            defaultextension=".xlsx",
-            filetypes=[("Excel files", "*.xlsx")],
-            title="Lưu file"
-        )
-        if save_path:
-            with open(save_path, "wb") as f:
-                f.write(bytes_result)
 
-        # Thông báo
-        messagebox.showinfo("Thành công", "Email đã được gửi thành công!")
-    except Exception as e:
-        messagebox.showerror("Lỗi", f"Không thể gửi email: {str(e)}")
+        try:
+            #gửi email
+            bytes_result = send_salary_notification(
+                mailuser=email, 
+                mailpass=password, 
+                mailfrom=email_from,
+                folder_path=folder_path, 
+                file_bytes=file_bytes)
+            if bytes_result is None:
+                return
+        
+            # Lưu kết quả vào Excel
+            save_path = filedialog.asksaveasfilename(
+                defaultextension=".xlsx",
+                filetypes=[("Excel files", "*.xlsx")],
+                title="Lưu file"
+            )
+            if save_path:
+                with open(save_path, "wb") as f:
+                    f.write(bytes_result)
+
+            # Thông báo
+            messagebox.showinfo("Thành công", "Email đã được gửi thành công!")
+        except Exception as e:
+            messagebox.showerror("Lỗi", f"Không thể gửi email: {str(e)}")
+        finally:
+            #xóa popup
+            loader_window.destroy()
+
+    #chạy thread
+    threading.Thread(target=run_task, daemon=True).start()
+
 
 def browse_and_read_file():
     filepath = filedialog.askopenfilename(filetypes=[("Excel files", "*.xlsx *.xls")])
@@ -93,33 +123,39 @@ frame.place(relx=0.5, rely=0.5, anchor="center")
 # Layout
 padding = {'padx': 10, 'pady': 5}
 
-# Email
-tk.Label(frame, text="Email*:").grid(row=0, column=0, sticky="e", **padding)
+# Email gửi
+tk.Label(frame, text="Email gửi*:").grid(row=0, column=0, sticky="e", **padding)
+email_from_entry = tk.Entry(frame, width=40)
+email_from_entry.grid(row=0, column=1, **padding)
+
+# Tài khoản
+tk.Label(frame, text="Tài khoản*:").grid(row=1, column=0, sticky="e", **padding)
 email_entry = tk.Entry(frame, width=40)
-email_entry.grid(row=0, column=1, **padding)
+email_entry.grid(row=1, column=1, **padding)
 
 # Mật khẩu
-tk.Label(frame, text="Mật khẩu*:").grid(row=1, column=0, sticky="e", **padding)
+tk.Label(frame, text="Mật khẩu*:").grid(row=2, column=0, sticky="e", **padding)
 password_entry = tk.Entry(frame, show="*", width=35)
-password_entry.grid(row=1, column=1, sticky="w", padx=(10, 0), pady=5)
+password_entry.grid(row=2, column=1, sticky="w", padx=(10, 0), pady=5)
 
 # Nút con mắt để ẩn/hiện mật khẩu
 toggle_button = tk.Button(frame, text="👁", command=toggle_password_visibility, relief="flat")
-toggle_button.grid(row=1, column=1, sticky="e", padx=(0, 10))
+toggle_button.grid(row=2, column=1, sticky="e", padx=(0, 10))
+
 
 
 # File Excel
-tk.Label(frame, text="File Excel*:").grid(row=2, column=0, sticky="e", **padding)
-tk.Entry(frame, textvariable=file_name_var, width=30, state="readonly").grid(row=2, column=1, sticky="w", padx=(10,0))
-tk.Button(frame, text="Chọn...", command=browse_and_read_file, bg="#87CEFA").grid(row=2, column=1, sticky="e", padx=(0,10))
+tk.Label(frame, text="File Excel*:").grid(row=3, column=0, sticky="e", **padding)
+tk.Entry(frame, textvariable=file_name_var, width=30, state="readonly").grid(row=3, column=1, sticky="w", padx=(10,0))
+tk.Button(frame, text="Chọn...", command=browse_and_read_file, bg="#87CEFA").grid(row=3, column=1, sticky="e", padx=(0,10))
 
 # foler lưu mẫu pdf
-tk.Label(frame, text="Lưu PDF vào*:").grid(row=3, column=0, sticky="e", **padding)
-tk.Entry(frame, textvariable=short_path_var, width=30, state="readonly").grid(row=3, column=1, sticky="w", padx=(10,0))
-tk.Button(frame, text="Chọn...", command=selecting_folder, bg="#87CEFA").grid(row=3, column=1, sticky="e", padx=(0,10))
+tk.Label(frame, text="Lưu PDF vào*:").grid(row=4, column=0, sticky="e", **padding)
+tk.Entry(frame, textvariable=short_path_var, width=30, state="readonly").grid(row=4, column=1, sticky="w", padx=(10,0))
+tk.Button(frame, text="Chọn...", command=selecting_folder, bg="#87CEFA").grid(row=4, column=1, sticky="e", padx=(0,10))
 
 # Gửi Email
-tk.Button(frame, text="Gửi Email", command=send_email, bg="#87CEFA", width=15).grid(row=4, column=0, columnspan=2, pady=20)
+tk.Button(frame, text="Gửi Email", command=send_email, bg="#87CEFA", width=15).grid(row=5, column=0, columnspan=2, pady=20)
 
 root.mainloop()
 
