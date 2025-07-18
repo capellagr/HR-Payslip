@@ -13,6 +13,10 @@ from Models.salary_dto import SalaryDTO
 import PyPDF2
 import io
 
+# Đăng ký font Times New Roman và Times New Roman Bold
+pdfmetrics.registerFont(TTFont('TimesNewRoman', 'C:/Windows/Fonts/times.ttf'))
+pdfmetrics.registerFont(TTFont('TimesNewRoman-Bold', 'C:/Windows/Fonts/timesbd.ttf'))
+
 class PayslipGenerator:
     def __init__(self):
         # Register Vietnamese font if available
@@ -72,7 +76,7 @@ class PayslipGenerator:
             fontSize=18,
             spaceAfter=20,
             alignment=TA_CENTER,
-            fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica'
+            fontName='TimesNewRoman-Bold'
         )
         
         # Header style
@@ -81,7 +85,7 @@ class PayslipGenerator:
             parent=self.styles['Heading2'],
             fontSize=14,
             spaceAfter=10,
-            fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica'
+            fontName='TimesNewRoman-Bold'
         )
         
         # Normal text style
@@ -90,7 +94,7 @@ class PayslipGenerator:
             parent=self.styles['Normal'],
             fontSize=10,
             spaceAfter=6,
-            fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica'
+            fontName='TimesNewRoman'
         )
     
     def format_currency(self, value: float) -> str:
@@ -126,34 +130,28 @@ class PayslipGenerator:
             doc = SimpleDocTemplate(tmp_path, pagesize=A4, leftMargin=18*mm, rightMargin=18*mm, topMargin=12*mm, bottomMargin=12*mm)
             story = []
             
-            # Định nghĩa độ rộng chuẩn cho tất cả bảng
-            total_width = 174*mm  # Chiều rộng page - margins
-
-            # Header chào hỏi
-            # Header chào hỏi - split into two paragraphs for better control
             greeting_style = ParagraphStyle('greeting', 
                 fontSize=11, 
                 leading=15, 
-                fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold', 
+                fontName='TimesNewRoman-Bold', 
                 spaceAfter=4)
             greeting = Paragraph('Kính gửi: Anh/chị {},'.format(salary_dto.employee_fullname), greeting_style)
             story.append(greeting)
             
-            # Header text với chỉ "tháng 6" in đậm
             header_style = ParagraphStyle('header', 
                 fontSize=11, 
                 leading=15, 
-                fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman', 
+                fontName='TimesNewRoman', 
                 spaceAfter=8)
             
-            header_text = 'Phòng Quản trị Nhân sự - Ban Quản trị Nguồn Nhân lực trân trọng gửi tới anh/chị thông tin chi tiết về thu nhập <b>tháng {}</b>, cụ thể như sau:'.format(salary_dto.month)
+            header_text = 'Phòng Quản trị Nhân sự - Ban Quản trị Nguồn Nhân lực trân trọng gửi tới anh/chị thông tin chi tiết về thu nhập <b>tháng {}/{}</b>, cụ thể như sau:'.format(salary_dto.month, salary_dto.year)
             story.append(Paragraph(header_text, header_style))
 
             # Tiêu đề lớn
             title_style = ParagraphStyle('title', 
                 fontSize=16, 
                 alignment=TA_CENTER, 
-                fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold', 
+                fontName='TimesNewRoman-Bold', 
                 spaceAfter=24)  # 24px margin-bottom
             title = f'PHIẾU LƯƠNG THÁNG {salary_dto.month}/{salary_dto.year}'
             story.append(Paragraph(title, title_style))
@@ -166,7 +164,7 @@ class PayslipGenerator:
             ]
             info_table = Table(info_data, colWidths=[43.5*mm, 43.5*mm, 43.5*mm, 43.5*mm])
             info_table.setStyle(TableStyle([
-                ('FONTNAME', (0,0), (-1,-1), 'Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman'),
+                ('FONTNAME', (0,0), (-1,-1), 'TimesNewRoman'),
                 ('FONTSIZE', (0,0), (-1,-1), 10),
                 ('ALIGN', (0,0), (-1,-1), 'LEFT'),
                 ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
@@ -184,7 +182,7 @@ class PayslipGenerator:
             section1_header_style = ParagraphStyle('section1_header', 
                 fontSize=11, 
                 textColor=colors.white, 
-                fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold')
+                fontName='TimesNewRoman-Bold')
             
             section1_header_para = Paragraph('I. THÔNG TIN VỀ NGÀY CÔNG', section1_header_style)
             section1_header_table = Table([[section1_header_para]], colWidths=[174*mm])
@@ -207,7 +205,7 @@ class PayslipGenerator:
             ]
             work_table = Table(work_data, colWidths=[130*mm, 44*mm])
             work_table.setStyle(TableStyle([
-                ('FONTNAME', (0,0), (-1,-1), 'Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman'),
+                ('FONTNAME', (0,0), (-1,-1), 'TimesNewRoman'),
                 ('FONTSIZE', (0,0), (-1,-1), 10),
                 ('ALIGN', (0,0), (-1,-1), 'LEFT'),
                 ('ALIGN', (1,0), (1,-1), 'RIGHT'),
@@ -226,13 +224,13 @@ class PayslipGenerator:
             section2_title_style = ParagraphStyle('section2_title', 
                 fontSize=11, 
                 textColor=colors.white, 
-                fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold')
+                fontName='TimesNewRoman-Bold')
             
             section2_value_style = ParagraphStyle('section2_value', 
                 fontSize=11, 
                 textColor=colors.white, 
                 alignment=TA_RIGHT,
-                fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold')
+                fontName='TimesNewRoman-Bold')
             
             section2_title_para = Paragraph('II. TỔNG THU NHẬP', section2_title_style)
             section2_value_para = Paragraph(self.format_currency(salary_dto.total_salary), section2_value_style)
@@ -258,7 +256,7 @@ class PayslipGenerator:
             # Tạo header với font bold cho bảng thu nhập
             header_bold_style = ParagraphStyle('header_bold', 
                 fontSize=10, 
-                fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold',
+                fontName='TimesNewRoman-Bold',
                 alignment=TA_CENTER)
             
             tieu_chuan_para = Paragraph('Tiêu chuẩn', header_bold_style)
@@ -276,7 +274,7 @@ class PayslipGenerator:
             ]
             income_table = Table(income_data, colWidths=[86*mm, 44*mm, 44*mm])
             income_table.setStyle(TableStyle([
-                ('FONTNAME', (0,0), (-1,-1), 'Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman'),
+                ('FONTNAME', (0,0), (-1,-1), 'TimesNewRoman'),
                 ('FONTSIZE', (0,0), (-1,-1), 10),
                 ('ALIGN', (1,1), (-1,-1), 'RIGHT'),
                 ('ALIGN', (0,0), (-1,0), 'CENTER'),
@@ -295,7 +293,7 @@ class PayslipGenerator:
             section3_header_style = ParagraphStyle('section3_header', 
                 fontSize=11, 
                 textColor=colors.white, 
-                fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold')
+                fontName='TimesNewRoman-Bold')
             
             section3_header_para = Paragraph('III. CÁC KHOẢN TRỪ THEO QUY ĐỊNH', section3_header_style)
             section3_header_table = Table([[section3_header_para]], colWidths=[174*mm])
@@ -320,7 +318,7 @@ class PayslipGenerator:
             ]
             deduction_table = Table(deduction_data, colWidths=[130*mm, 44*mm])
             deduction_table.setStyle(TableStyle([
-                ('FONTNAME', (0,0), (-1,-1), 'Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman'),
+                ('FONTNAME', (0,0), (-1,-1), 'TimesNewRoman'),
                 ('FONTSIZE', (0,0), (-1,-1), 10),
                 ('ALIGN', (0,0), (0,-1), 'LEFT'),
                 ('ALIGN', (1,0), (1,-1), 'RIGHT'),
@@ -346,11 +344,11 @@ class PayslipGenerator:
                 spaceAfter=4, 
                 borderPadding=6,
                 alignment=TA_LEFT,
-                fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman')
+                fontName='TimesNewRoman-Bold')
             
             # Tạo bảng với Paragraph để render HTML
-            title_para = Paragraph('IV. THU NHẬP THỰC LĨNH (II-III)', ParagraphStyle('final_title', fontSize=12, textColor=colors.white, fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold'))
-            value_para = Paragraph('<font color="#ffff00"><b>{}</b></font>'.format(self.format_currency(salary_dto.net_salary)), ParagraphStyle('final_value', fontSize=12, alignment=TA_RIGHT, fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman'))
+            title_para = Paragraph('IV. THU NHẬP THỰC LĨNH (II-III)', ParagraphStyle('final_title', fontSize=12, textColor=colors.white, fontName='TimesNewRoman-Bold'))
+            value_para = Paragraph('<font color="#ffff00"><b>{}</b></font>'.format(self.format_currency(salary_dto.net_salary)), ParagraphStyle('final_value', fontSize=12, alignment=TA_RIGHT, fontName='TimesNewRoman-Bold'))
             
             final_data = [[title_para, value_para]]
             final_table = Table(final_data, colWidths=[130*mm, 44*mm])
@@ -382,7 +380,7 @@ class PayslipGenerator:
             note_style = ParagraphStyle('note', 
                 fontSize=9, 
                 leading=12, 
-                fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman', 
+                fontName='TimesNewRoman', 
                 textColor=colors.black,
                 leftIndent=6,
                 rightIndent=6,
