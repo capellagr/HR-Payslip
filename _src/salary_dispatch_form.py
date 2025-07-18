@@ -3,6 +3,7 @@ from tkinter import filedialog, messagebox, ttk
 import os
 import threading
 from Controllers.salary_dispatch_controller import send_salary_notification
+from Applications.appconfig_helper import read_appconfig
 
 #Khơi tạo giao diện
 root = tk.Tk()
@@ -32,6 +33,7 @@ def show_loader_popup():
 
     return loader_win
 
+#hàm gửi email
 def send_email():
     # Xác nhận trước khi gửi
     confirm = messagebox.askyesno(
@@ -46,7 +48,7 @@ def send_email():
 
     #Tạo hàm xử lý logic trong thread
     def run_task():
-        email = email_entry.get()
+        email = username_entry.get()
         password = password_entry.get()
         email_from = email_from_entry.get()
         folder_path = folder_path_var.get()
@@ -88,7 +90,7 @@ def send_email():
     #chạy thread
     threading.Thread(target=run_task, daemon=True).start()
 
-
+#mở filedialog và đọc file
 def browse_and_read_file():
     filepath = filedialog.askopenfilename(filetypes=[("Excel files", "*.xlsx *.xls")])
     if filepath:
@@ -100,6 +102,7 @@ def browse_and_read_file():
         file_name_var.set(filename)
         file_bytes_var.set(filebytes)
 
+#chọn folder lưu excel
 def selecting_folder():
     folder_selected = filedialog.askdirectory(title='Chọn thư mục lưu mẫu PDF')
     user_home = os.path.expanduser("~")
@@ -111,6 +114,7 @@ def selecting_folder():
     short_path_var.set(relative_path)    
     folder_path_var.set(folder_selected)
 
+#bật tắt hiện mật khẩu
 show_password = False
 def toggle_password_visibility():
     global show_password
@@ -122,6 +126,14 @@ def toggle_password_visibility():
         password_entry.config(show="")
         toggle_button.config(text="🙈")
         show_password = True
+
+#tự động điền
+def set_autofill():
+    appconfig_result = read_appconfig()
+    if( appconfig_result):
+        email_from_entry.insert(0, appconfig_result.email_from)
+        username_entry.insert(0, appconfig_result.username)
+        short_path_var.set(appconfig_result.folder_save_pdf)
 
 
 # Khung trung tâm để căn giữa
@@ -138,8 +150,8 @@ email_from_entry.grid(row=0, column=1, **padding)
 
 # Tài khoản
 tk.Label(frame, text="Tài khoản*:").grid(row=1, column=0, sticky="e", **padding)
-email_entry = tk.Entry(frame, width=40)
-email_entry.grid(row=1, column=1, **padding)
+username_entry = tk.Entry(frame, width=40)
+username_entry.grid(row=1, column=1, **padding)
 
 # Mật khẩu
 tk.Label(frame, text="Mật khẩu*:").grid(row=2, column=0, sticky="e", **padding)
@@ -162,6 +174,9 @@ tk.Button(frame, text="Chọn...", command=selecting_folder, bg="#87CEFA").grid(
 
 # Gửi Email
 tk.Button(frame, text="Gửi Email", command=send_email, bg="#87CEFA", width=15).grid(row=5, column=0, columnspan=2, pady=20)
+
+#auto fill
+set_autofill()
 
 root.mainloop()
 

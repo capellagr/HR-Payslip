@@ -8,6 +8,7 @@ from openpyxl.styles import PatternFill, Font, Border, Side, Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl import load_workbook
 from tkinter import messagebox
+from Applications.appconfig_helper import read_appconfig
 
 #Hàm gửi email và ghi log ra file excel
 def send_mail_and_write_excel_status(
@@ -124,7 +125,12 @@ def send_email_with_attachment(
     msg['From'] = from_address if from_address else sender_email
     msg['To'] = recipient_email
     msg['Subject'] = subject
-    msg.set_content(ec.HTML_BODY.format(month=month, year=year), subtype='html')
+
+    appconfig = read_appconfig()
+    htmlBody = ec.HTML_BODY.format(month=month, year=year) if(not appconfig or not appconfig.email_body) else appconfig.email_body
+    msg.set_content(htmlBody, subtype='html')
+    print("body:",htmlBody)
+    print("appconfig:",appconfig)
 
     # Đính kèm file
     msg.add_attachment(
