@@ -9,6 +9,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl import load_workbook
 from tkinter import messagebox
 
+#Hàm gửi email và ghi log ra file excel
 def send_mail_and_write_excel_status(
         salary_dtos:List[SalaryDTO],
         payslips: List[tuple],
@@ -17,7 +18,7 @@ def send_mail_and_write_excel_status(
         mailfrom:str,
         file_bytes: bytes
 ) -> bytes:
-    #Read Excel file
+    #Đọc nội dung file excel
     wb = load_workbook(BytesIO(file_bytes))
     ws = wb.active
 
@@ -55,7 +56,7 @@ def send_mail_and_write_excel_status(
     font_success = Font(color="006100", bold=True)
     font_fail = Font(color="9C0006", bold=True)
 
-    #send mail with attachment
+    #Gửi từng email một
     if(len(salary_dtos) == len(payslips)):
         for i, row in enumerate(range(2, ws.max_row + 1), start=0):
             salary_dto = salary_dtos[i]
@@ -99,15 +100,15 @@ def send_mail_and_write_excel_status(
 
     else:
         messagebox.showerror("Lỗi", "Số lượng bản ghi lương và dữ liệu danh sách phiếu lương không khớp. Vui lòng báo cáo với quản trị viên")
-        exit(1)
+        return None
 
-    # Write the updated DataFrame back to an Excel file
+    # Ghi ra file excel
     output_stream = BytesIO()
     wb.save(output_stream)
     output_stream.seek(0)
     return output_stream.read()
 
-# Sends an email with an attachment using SMTP
+# Hàm gửi mail có đính kèm file
 def send_email_with_attachment(
         from_address:str,
         sender_email: str,
@@ -125,7 +126,7 @@ def send_email_with_attachment(
     msg['Subject'] = subject
     msg.set_content(ec.HTML_BODY.format(month=month, year=year), subtype='html')
 
-    # Add the file as an attachment
+    # Đính kèm file
     msg.add_attachment(
         file_bytes,
         maintype=ec.MAIN_TYPE,
@@ -133,8 +134,8 @@ def send_email_with_attachment(
         filename=filename
     )
 
-    # Send the email using SMTP
-    # Using Office365 SMTP server
+    # gửi email sử dụng SMTP
+    # Dùng Office365 SMTP server
     try:
         with smtplib.SMTP(ec.SMTP_SERVER, ec.SMTP_PORT) as smtp:
             smtp.starttls()

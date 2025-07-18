@@ -33,6 +33,14 @@ def show_loader_popup():
     return loader_win
 
 def send_email():
+    # Xác nhận trước khi gửi
+    confirm = messagebox.askyesno(
+        title="Xác nhận",
+        message="Bạn có chắc chắn muốn gửi email thông báo bảng lương không?"
+    )
+    if not confirm:
+        return
+
     # tạo popup
     loader_window = show_loader_popup()
 
@@ -141,8 +149,6 @@ password_entry.grid(row=2, column=1, sticky="w", padx=(10, 0), pady=5)
 # Nút con mắt để ẩn/hiện mật khẩu
 toggle_button = tk.Button(frame, text="👁", command=toggle_password_visibility, relief="flat")
 toggle_button.grid(row=2, column=1, sticky="e", padx=(0, 10))
-
-
 
 # File Excel
 tk.Label(frame, text="File Excel*:").grid(row=3, column=0, sticky="e", **padding)
