@@ -129,8 +129,6 @@ def send_email_with_attachment(
     appconfig = read_appconfig()
     htmlBody = ec.HTML_BODY.format(month=month, year=year) if(not appconfig or not appconfig.email_body) else appconfig.email_body.format(month=month, year=year)
     msg.set_content(htmlBody, subtype='html')
-    print("body:",htmlBody)
-    print("appconfig:",appconfig)
 
     # Đính kèm file
     msg.add_attachment(

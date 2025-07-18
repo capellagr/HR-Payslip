@@ -36,6 +36,13 @@ def wirte_appconfig(config: AppConfigDTO) -> str:
         if(not os.path.exists(appconfig_path)):
             with open(appconfig_path, 'w', encoding='utf-8') as f:
                 json.dump(asdict(config), f, indent=4, ensure_ascii=False)
+        else:
+            old_appconfig = read_appconfig()
+            #so sánh giữa 2 cấu hình
+            if(config != old_appconfig):
+                with open(appconfig_path, 'w', encoding='utf-8') as f:
+                    json.dump(asdict(config), f, indent=4, ensure_ascii=False)
+                    
         return ""
     except Exception as e:
         print(f"Error: {e}")
