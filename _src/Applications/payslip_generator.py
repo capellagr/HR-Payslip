@@ -23,18 +23,40 @@ class PayslipGenerator:
     def _register_fonts(self):
         """Register Vietnamese fonts for proper text rendering"""
         try:
-            # Try to register common Vietnamese fonts
-            font_paths = [
-                "C:/Windows/Fonts/arial.ttf",
-                "C:/Windows/Fonts/tahoma.ttf",
-                "/System/Library/Fonts/Arial.ttf",  # macOS
-                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"  # Linux
+            # Try to register common Vietnamese fonts (regular and bold)
+            font_configs = [
+                {
+                    'regular': "C:/Windows/Fonts/arial.ttf",
+                    'bold': "C:/Windows/Fonts/arialbd.ttf"
+                },
+                {
+                    'regular': "C:/Windows/Fonts/tahoma.ttf", 
+                    'bold': "C:/Windows/Fonts/tahomabd.ttf"
+                },
+                {
+                    'regular': "/System/Library/Fonts/Arial.ttf",  # macOS
+                    'bold': "/System/Library/Fonts/Arial Bold.ttf"
+                },
+                {
+                    'regular': "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",  # Linux
+                    'bold': "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+                }
             ]
             
-            for font_path in font_paths:
-                if os.path.exists(font_path):
-                    pdfmetrics.registerFont(TTFont('Vietnamese', font_path))
-                    print(f"✅ Registered font: {font_path}")
+            for config in font_configs:
+                if os.path.exists(config['regular']):
+                    # Register regular font
+                    pdfmetrics.registerFont(TTFont('Vietnamese', config['regular']))
+                    print(f"✅ Registered regular font: {config['regular']}")
+                    
+                    # Register bold font if available
+                    if os.path.exists(config['bold']):
+                        pdfmetrics.registerFont(TTFont('Vietnamese-Bold', config['bold']))
+                        print(f"✅ Registered bold font: {config['bold']}")
+                    else:
+                        # Use regular font as fallback for bold
+                        pdfmetrics.registerFont(TTFont('Vietnamese-Bold', config['regular']))
+                        print(f"⚠️ Bold font not found, using regular as fallback")
                     return
             
             print("⚠️ No Vietnamese fonts found, using default")
@@ -108,15 +130,33 @@ class PayslipGenerator:
             total_width = 174*mm  # Chiều rộng page - margins
 
             # Header chào hỏi
-            header_text = (
-                '<b>Kính gửi: Anh/chị {name},</b><br/>'
-                'Phòng Quản trị Nhân sự - Ban Quản trị Nguồn Nhân lực trân trọng gửi tới anh/chị thông tin chi tiết về thu nhập tháng <b>{month}</b>, cụ thể như sau:'
-            ).format(name=salary_dto.employee_fullname, month=salary_dto.file_subject)
-            story.append(Paragraph(header_text, ParagraphStyle('header', fontSize=11, leading=15, fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica', spaceAfter=8)))
+            # Header chào hỏi - split into two paragraphs for better control
+            greeting_style = ParagraphStyle('greeting', 
+                fontSize=11, 
+                leading=15, 
+                fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold', 
+                spaceAfter=4)
+            greeting = Paragraph('Kính gửi: Anh/chị {},'.format(salary_dto.employee_fullname), greeting_style)
+            story.append(greeting)
+            
+            # Header text với chỉ "tháng 6" in đậm
+            header_style = ParagraphStyle('header', 
+                fontSize=11, 
+                leading=15, 
+                fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman', 
+                spaceAfter=8)
+            
+            header_text = 'Phòng Quản trị Nhân sự - Ban Quản trị Nguồn Nhân lực trân trọng gửi tới anh/chị thông tin chi tiết về thu nhập <b>tháng {}</b>, cụ thể như sau:'.format(salary_dto.month)
+            story.append(Paragraph(header_text, header_style))
 
             # Tiêu đề lớn
-            title = f'<b>PHIẾU LƯƠNG THÁNG 6/2025</b>'
-            story.append(Paragraph(title, ParagraphStyle('title', fontSize=16, alignment=TA_CENTER, fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica', spaceAfter=10)))
+            title_style = ParagraphStyle('title', 
+                fontSize=16, 
+                alignment=TA_CENTER, 
+                fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold', 
+                spaceAfter=24)  # 24px margin-bottom
+            title = f'PHIẾU LƯƠNG THÁNG {salary_dto.month}/{salary_dto.year}'
+            story.append(Paragraph(title, title_style))
 
             # Bảng thông tin nhân viên
             info_data = [
@@ -126,7 +166,7 @@ class PayslipGenerator:
             ]
             info_table = Table(info_data, colWidths=[43.5*mm, 43.5*mm, 43.5*mm, 43.5*mm])
             info_table.setStyle(TableStyle([
-                ('FONTNAME', (0,0), (-1,-1), 'Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica'),
+                ('FONTNAME', (0,0), (-1,-1), 'Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman'),
                 ('FONTSIZE', (0,0), (-1,-1), 10),
                 ('ALIGN', (0,0), (-1,-1), 'LEFT'),
                 ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
@@ -138,57 +178,94 @@ class PayslipGenerator:
                 ('TOPPADDING', (0,0), (-1,-1), 0),
             ]))
             story.append(info_table)
-            story.append(Spacer(1, 6))
+            # story.append(Spacer(1, 6))
 
-            # I. Thông tin về ngày công
-            section1_style = ParagraphStyle('section1', 
+            # I. Thông tin về ngày công - tạo header với border
+            section1_header_style = ParagraphStyle('section1_header', 
                 fontSize=11, 
                 textColor=colors.white, 
-                backColor=colors.green, 
-                leftIndent=0, 
-                rightIndent=0,
-                spaceBefore=6, 
-                spaceAfter=4, 
-                borderPadding=6,
-                fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica')
-            story.append(Paragraph('<b>I. THÔNG TIN VỀ NGÀY CÔNG</b>', section1_style))
+                fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold')
+            
+            section1_header_para = Paragraph('I. THÔNG TIN VỀ NGÀY CÔNG', section1_header_style)
+            section1_header_table = Table([[section1_header_para]], colWidths=[174*mm])
+            section1_header_table.setStyle(TableStyle([
+                ('LINEABOVE', (0,0), (-1,0), 1, colors.black),  # Top border
+                ('LINEBELOW', (0,-1), (-1,-1), 0, colors.black),  # No bottom border
+                ('LINEBEFORE', (0,0), (0,-1), 1, colors.black),  # Left border
+                ('LINEAFTER', (-1,0), (-1,-1), 1, colors.black),  # Right border
+                ('BACKGROUND', (0,0), (-1,-1), colors.Color(0, 0.69, 0.31)),  # #00b050
+                ('BOTTOMPADDING', (0,0), (-1,-1), 6),
+                ('TOPPADDING', (0,0), (-1,-1), 6),
+                ('LEFTPADDING', (0,0), (-1,-1), 6),
+                ('RIGHTPADDING', (0,0), (-1,-1), 6),
+            ]))
+            story.append(section1_header_table)
+            
             work_data = [
                 ["Tổng công tiêu chuẩn:", self.format_currency(salary_dto.standard_labor)],
                 ["Tổng ngày công thực tế tính lương:", self.format_currency(salary_dto.actual_work_days)]
             ]
             work_table = Table(work_data, colWidths=[130*mm, 44*mm])
             work_table.setStyle(TableStyle([
-                ('FONTNAME', (0,0), (-1,-1), 'Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica'),
+                ('FONTNAME', (0,0), (-1,-1), 'Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman'),
                 ('FONTSIZE', (0,0), (-1,-1), 10),
                 ('ALIGN', (0,0), (-1,-1), 'LEFT'),
                 ('ALIGN', (1,0), (1,-1), 'RIGHT'),
-                ('GRID', (0,0), (-1,-1), 0.5, colors.black),
+                ('LINEABOVE', (0,0), (-1,0), 1, colors.black),  # Top border
+                ('LINEBELOW', (0,-1), (-1,-1), 0, colors.black),  # No bottom border
+                ('LINEBEFORE', (0,0), (0,-1), 1, colors.black),  # Left border
+                ('LINEAFTER', (-1,0), (-1,-1), 1, colors.black),  # Right border
+                ('INNERGRID', (0,0), (-1,-1), 0.5, colors.black),
                 ('BACKGROUND', (0,0), (-1,-1), colors.white),
                 ('BOTTOMPADDING', (0,0), (-1,-1), 4),
                 ('TOPPADDING', (0,0), (-1,-1), 4),
             ]))
             story.append(work_table)
-            story.append(Spacer(1, 8))
 
-            # II. Tổng thu nhập
-            section2_title = Paragraph('<b>II. TỔNG THU NHẬP</b>', ParagraphStyle('section2_title', fontSize=11, textColor=colors.white, fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica'))
-            section2_value = Paragraph('<font color="white"><b>{}</b></font>'.format(self.format_currency(salary_dto.total_salary)), ParagraphStyle('section2_value', fontSize=11, alignment=TA_RIGHT, fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica'))
+            # II. Tổng thu nhập - tạo header với border và số tiền
+            section2_title_style = ParagraphStyle('section2_title', 
+                fontSize=11, 
+                textColor=colors.white, 
+                fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold')
             
-            section2_data = [[section2_title, section2_value]]
-            section2_table = Table(section2_data, colWidths=[130*mm, 44*mm])
-            section2_table.setStyle(TableStyle([
+            section2_value_style = ParagraphStyle('section2_value', 
+                fontSize=11, 
+                textColor=colors.white, 
+                alignment=TA_RIGHT,
+                fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold')
+            
+            section2_title_para = Paragraph('II. TỔNG THU NHẬP', section2_title_style)
+            section2_value_para = Paragraph(self.format_currency(salary_dto.total_salary), section2_value_style)
+            
+            section2_header_data = [[section2_title_para, section2_value_para]]
+            section2_header_table = Table(section2_header_data, colWidths=[130*mm, 44*mm])
+            section2_header_table.setStyle(TableStyle([
                 ('ALIGN', (0,0), (0,-1), 'LEFT'),
                 ('ALIGN', (1,0), (1,-1), 'RIGHT'),
-                ('BACKGROUND', (0,0), (-1,-1), colors.green),
+                ('LINEABOVE', (0,0), (-1,0), 0, colors.black),  # No top border - liền với section trước
+                ('LINEBELOW', (0,-1), (-1,-1), 0, colors.black),  # No bottom border
+                ('LINEBEFORE', (0,0), (0,-1), 1, colors.black),  # Left border
+                ('LINEAFTER', (-1,0), (-1,-1), 1, colors.black),  # Right border
+                ('INNERGRID', (0,0), (-1,-1), 0.5, colors.black),
+                ('BACKGROUND', (0,0), (-1,-1), colors.Color(0, 0.69, 0.31)),  # #00b050
                 ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
                 ('BOTTOMPADDING', (0,0), (-1,-1), 6),
                 ('TOPPADDING', (0,0), (-1,-1), 6),
                 ('LEFTPADDING', (0,0), (-1,-1), 6),
                 ('RIGHTPADDING', (0,0), (-1,-1), 6),
             ]))
-            story.append(section2_table)
+            story.append(section2_header_table)
+            # Tạo header với font bold cho bảng thu nhập
+            header_bold_style = ParagraphStyle('header_bold', 
+                fontSize=10, 
+                fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold',
+                alignment=TA_CENTER)
+            
+            tieu_chuan_para = Paragraph('Tiêu chuẩn', header_bold_style)
+            thuc_te_para = Paragraph('Thực tế', header_bold_style)
+            
             income_data = [
-                ["", "Tiêu chuẩn", "Thực tế"],
+                ["", tieu_chuan_para, thuc_te_para],
                 ["1. Lương cơ bản", self.format_currency(salary_dto.standard_basic_salary), self.format_currency(salary_dto.actual_basic_salary)],
                 ["2. Thưởng hiệu quả công việc", self.format_currency(salary_dto.standard_work_efficiency_score), self.format_currency(salary_dto.actual_work_efficiency_score)],
                 ["3. Phụ cấp đặc thù công việc", self.format_currency(salary_dto.standard_allowance), self.format_currency(salary_dto.actual_allowance)],
@@ -199,30 +276,42 @@ class PayslipGenerator:
             ]
             income_table = Table(income_data, colWidths=[86*mm, 44*mm, 44*mm])
             income_table.setStyle(TableStyle([
-                ('FONTNAME', (0,0), (-1,-1), 'Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica'),
+                ('FONTNAME', (0,0), (-1,-1), 'Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman'),
                 ('FONTSIZE', (0,0), (-1,-1), 10),
                 ('ALIGN', (1,1), (-1,-1), 'RIGHT'),
                 ('ALIGN', (0,0), (-1,0), 'CENTER'),
-                ('BACKGROUND', (0,0), (-1,0), colors.lightgrey),
-                ('GRID', (0,0), (-1,-1), 0.5, colors.black),
+                ('BACKGROUND', (0,0), (-1,0), colors.Color(0.89, 0.94, 0.85)),  # #e2efd9
+                ('LINEABOVE', (0,0), (-1,0), 0, colors.black),  # No top border
+                ('LINEBELOW', (0,-1), (-1,-1), 0, colors.black),  # No bottom border
+                ('LINEBEFORE', (0,0), (0,-1), 1, colors.black),  # Left border
+                ('LINEAFTER', (-1,0), (-1,-1), 1, colors.black),  # Right border
+                ('INNERGRID', (0,0), (-1,-1), 0.5, colors.black),
                 ('BOTTOMPADDING', (0,0), (-1,-1), 4),
                 ('TOPPADDING', (0,0), (-1,-1), 4),
             ]))
             story.append(income_table)
-            story.append(Spacer(1, 8))
 
-            # III. Các khoản trừ theo quy định
-            section3_style = ParagraphStyle('section3', 
+            # III. Các khoản trừ theo quy định - tạo header với border
+            section3_header_style = ParagraphStyle('section3_header', 
                 fontSize=11, 
                 textColor=colors.white, 
-                backColor=colors.green, 
-                leftIndent=0, 
-                rightIndent=0,
-                spaceBefore=6, 
-                spaceAfter=4, 
-                borderPadding=6,
-                fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica')
-            story.append(Paragraph('<b>III. CÁC KHOẢN TRỪ THEO QUY ĐỊNH</b>', section3_style))
+                fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold')
+            
+            section3_header_para = Paragraph('III. CÁC KHOẢN TRỪ THEO QUY ĐỊNH', section3_header_style)
+            section3_header_table = Table([[section3_header_para]], colWidths=[174*mm])
+            section3_header_table.setStyle(TableStyle([
+                ('LINEABOVE', (0,0), (-1,0), 0, colors.black),  # No top border - liền với section trước
+                ('LINEBELOW', (0,-1), (-1,-1), 0, colors.black),  # No bottom border
+                ('LINEBEFORE', (0,0), (0,-1), 1, colors.black),  # Left border
+                ('LINEAFTER', (-1,0), (-1,-1), 1, colors.black),  # Right border
+                ('BACKGROUND', (0,0), (-1,-1), colors.Color(0, 0.69, 0.31)),  # #00b050
+                ('BOTTOMPADDING', (0,0), (-1,-1), 6),
+                ('TOPPADDING', (0,0), (-1,-1), 6),
+                ('LEFTPADDING', (0,0), (-1,-1), 6),
+                ('RIGHTPADDING', (0,0), (-1,-1), 6),
+            ]))
+            story.append(section3_header_table)
+            
             deduction_data = [
                 ["1. BHXH (10.5%) và CĐ phí (1%) theo lương cơ bản", self.format_currency(salary_dto.bhxh_amount)],
                 ["2. Thuế TNCN", self.format_currency(salary_dto.tncn_tax)],
@@ -231,17 +320,20 @@ class PayslipGenerator:
             ]
             deduction_table = Table(deduction_data, colWidths=[130*mm, 44*mm])
             deduction_table.setStyle(TableStyle([
-                ('FONTNAME', (0,0), (-1,-1), 'Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica'),
+                ('FONTNAME', (0,0), (-1,-1), 'Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman'),
                 ('FONTSIZE', (0,0), (-1,-1), 10),
                 ('ALIGN', (0,0), (0,-1), 'LEFT'),
                 ('ALIGN', (1,0), (1,-1), 'RIGHT'),
-                ('GRID', (0,0), (-1,-1), 0.5, colors.black),
+                ('LINEABOVE', (0,0), (-1,0), 0, colors.black),  # No top border
+                ('LINEBELOW', (0,-1), (-1,-1), 0, colors.black),  # No bottom border
+                ('LINEBEFORE', (0,0), (0,-1), 1, colors.black),  # Left border
+                ('LINEAFTER', (-1,0), (-1,-1), 1, colors.black),  # Right border
+                ('INNERGRID', (0,0), (-1,-1), 0.5, colors.black),
                 ('BACKGROUND', (0,0), (-1,-1), colors.white),
                 ('BOTTOMPADDING', (0,0), (-1,-1), 4),
                 ('TOPPADDING', (0,0), (-1,-1), 4),
             ]))
             story.append(deduction_table)
-            story.append(Spacer(1, 8))
 
             # IV. Thu nhập thực lĩnh
             section4_style = ParagraphStyle('section4', 
@@ -254,18 +346,23 @@ class PayslipGenerator:
                 spaceAfter=4, 
                 borderPadding=6,
                 alignment=TA_LEFT,
-                fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica')
+                fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman')
             
             # Tạo bảng với Paragraph để render HTML
-            title_para = Paragraph('<b>IV. THU NHẬP THỰC LĨNH (II-III)</b>', ParagraphStyle('final_title', fontSize=12, textColor=colors.white, fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica'))
-            value_para = Paragraph('<font color="yellow"><b>{}</b></font>'.format(self.format_currency(salary_dto.net_salary)), ParagraphStyle('final_value', fontSize=12, alignment=TA_RIGHT, fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica'))
+            title_para = Paragraph('IV. THU NHẬP THỰC LĨNH (II-III)', ParagraphStyle('final_title', fontSize=12, textColor=colors.white, fontName='Vietnamese-Bold' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times-Bold'))
+            value_para = Paragraph('<font color="#ffff00"><b>{}</b></font>'.format(self.format_currency(salary_dto.net_salary)), ParagraphStyle('final_value', fontSize=12, alignment=TA_RIGHT, fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman'))
             
             final_data = [[title_para, value_para]]
             final_table = Table(final_data, colWidths=[130*mm, 44*mm])
             final_table.setStyle(TableStyle([
                 ('ALIGN', (0,0), (0,-1), 'LEFT'),
                 ('ALIGN', (1,0), (1,-1), 'RIGHT'),
-                ('BACKGROUND', (0,0), (-1,-1), colors.green),
+                ('LINEABOVE', (0,0), (-1,0), 0, colors.black),  # No top border
+                ('LINEBELOW', (0,-1), (-1,-1), 1, colors.black),  # Bottom border
+                ('LINEBEFORE', (0,0), (0,-1), 1, colors.black),  # Left border
+                ('LINEAFTER', (-1,0), (-1,-1), 1, colors.black),  # Right border
+                ('INNERGRID', (0,0), (-1,-1), 0.5, colors.black),
+                ('BACKGROUND', (0,0), (-1,-1), colors.Color(0, 0.69, 0.31)),  # #00b050
                 ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
                 ('BOTTOMPADDING', (0,0), (-1,-1), 6),
                 ('TOPPADDING', (0,0), (-1,-1), 6),
@@ -274,14 +371,35 @@ class PayslipGenerator:
             ]))
             story.append(final_table)
 
-            # Chú thích cuối trang
+            # Chú thích cuối trang với border - liền với section trước
             note = (
                 'Mọi thắc mắc Anh/chị vui lòng liên hệ Ms Hoàng Thị Hương – Tel: 0982359689 – Email: '
                 '<a href="mailto:huong.ht@cpgvella.com.vn"><font color="#0000ff">huong.ht@cpgvella.com.vn</font></a>.<br/>'
                 '<i>CBNV có trách nhiệm bảo mật phần lương chi tiết của mình. Trường hợp tiết lộ cho bên thứ 3 hoặc cố tình tìm hiểu lương của người khác sẽ bị xử lý kỷ luật như trường hợp tiết lộ bí mật kinh doanh của Công ty./.</i>'
             )
-            story.append(Spacer(1, 10))
-            story.append(Paragraph(note, ParagraphStyle('note', fontSize=9, leading=12, fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Helvetica', textColor=colors.black, spaceBefore=8, spaceAfter=2)))
+            
+            # Tạo bảng cho note để có border
+            note_style = ParagraphStyle('note', 
+                fontSize=9, 
+                leading=12, 
+                fontName='Vietnamese' if 'Vietnamese' in pdfmetrics.getRegisteredFontNames() else 'Times New Roman', 
+                textColor=colors.black,
+                leftIndent=6,
+                rightIndent=6,
+                spaceBefore=6,
+                spaceAfter=6)
+            
+            note_para = Paragraph(note, note_style)
+            note_table = Table([[note_para]], colWidths=[174*mm])
+            note_table.setStyle(TableStyle([
+                ('GRID', (0,0), (-1,-1), 1, colors.black),  # Border bên ngoài
+                ('VALIGN', (0,0), (-1,-1), 'TOP'),
+                ('LEFTPADDING', (0,0), (-1,-1), 8),
+                ('RIGHTPADDING', (0,0), (-1,-1), 8),
+                ('TOPPADDING', (0,0), (-1,-1), 8),
+                ('BOTTOMPADDING', (0,0), (-1,-1), 8),
+            ]))
+            story.append(note_table)
 
             doc.build(story)
             with open(tmp_path, 'rb') as f:
