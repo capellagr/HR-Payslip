@@ -1,9 +1,6 @@
 from tkinter import messagebox
 from Applications.payslip_generator import PayslipGenerator
-
-from Models.constants import EmailConfigure as ec
 from Applications.email_sender import send_mail_and_write_excel_status
-from Applications.appconfig_helper import wirte_appconfig
 from Applications.excel_reader import read_excel
 
 def send_salary_notification(mailuser:str, mailpass:str, mailfrom:str, folder_path:str, file_bytes: bytes)-> bytes:

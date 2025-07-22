@@ -1,8 +1,7 @@
 import tkinter as tk
 import os
 import threading
-import Applications.log_writer
-import logging
+from Applications.log_writer import logger
 from tkinter import filedialog, messagebox, ttk
 from Controllers.salary_dispatch_controller import send_salary_notification
 from Applications.appconfig_helper import read_appconfig
@@ -84,10 +83,10 @@ def send_email():
 
             # Thông báo
             messagebox.showinfo("Thành công", "Email đã được gửi thành công!")
-            logging.info("Email đã được gửi thành công.")   
+            logger.info("Email đã được gửi thành công.")   
         except Exception as e:
             messagebox.showerror("Lỗi", f"Không thể gửi email. Vui lòng thông báo với quản trị viên.")
-            logging.exception("Lỗi khi gửi email", exc_info=e)
+            logger.error(f"Lỗi khi gửi email: {e}")
         finally:
             #xóa popup
             loader_window.destroy()

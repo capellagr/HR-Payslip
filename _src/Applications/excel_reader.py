@@ -1,5 +1,5 @@
 import pandas as pd
-import logging
+from Applications.log_writer import logger
 from io import BytesIO
 from typing import List
 from Models.salary_dto import SalaryDTO

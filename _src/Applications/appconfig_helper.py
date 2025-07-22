@@ -1,15 +1,17 @@
 import os
-import logging
+import tempfile
+from Applications.log_writer import logger
 import json
 from dataclasses import asdict
 from Models.appconfig_dto import AppConfigDTO, UserConfigDTO
 
 #lấy path appconfig.json
 def get_appconfig_path()-> str:
-    src_dir = os.path.dirname(os.path.abspath(__file__))
-    project_root = os.path.dirname(src_dir)    
+    temp_dir = tempfile.gettempdir()
+    appconfig_path = os.path.join(temp_dir, '_cpg_salary_dispatcher', 'appconfig.json')
+    
     # Trả về đường dẫn tuyệt đối tới appconfig.json
-    appconfig_path = os.path.join(project_root, 'appconfig.json')
+    logger.error(f"Đường dẫn appconfig: {appconfig_path}")
     return appconfig_path
 
 #lấy path userconfig.json
@@ -59,10 +61,10 @@ def wirte_appconfig(config: AppConfigDTO) -> str:
             if(config != old_appconfig):
                 with open(appconfig_path, 'w', encoding='utf-8') as f:
                     json.dump(asdict(config), f, indent=4, ensure_ascii=False)
-                    
+        logger.error(f"Đã ghi cấu hình vào appconfig: {appconfig_path}")            
         return ""
     except Exception as e:
-        logging.exception("Lỗi ghi appconfig:", exc_info=e)
+        logger.error(f"Lỗi ghi appconfig:{e}")
         return str(e)
     
 #ghi dữ liệu vào file userconfig.json
@@ -82,5 +84,5 @@ def wirte_userconfig(basepath: str,config: UserConfigDTO) -> str:
                     
         return ""
     except Exception as e:
-        logging.exception("Lỗi ghi userconfig:", exc_info=e)
+        logger.exception(f"Lỗi ghi userconfig: {e}")
         return str(e)  

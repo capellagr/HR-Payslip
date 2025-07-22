@@ -1,5 +1,5 @@
 import os
-import logging
+from Applications.log_writer import logger
 import math
 from typing import List
 from reportlab.lib.pagesizes import A4
@@ -55,7 +55,7 @@ class PayslipGenerator:
             ]
             
         except Exception as e:
-            logging.error(f"Không thể đăng ký font: {e}")
+            logger.error(f"Không thể đăng ký font: {e}")
     
     def _setup_custom_styles(self):
         """Setup custom paragraph styles for Vietnamese text"""
@@ -421,7 +421,7 @@ class PayslipGenerator:
             
             return output_buffer.getvalue()
         except Exception as e:
-            logging.error(f"Lỗi khi thêm mật khẩu: {e}")
+            logger.error(f"Lỗi khi thêm mật khẩu: {e}")
             return pdf_content  # Trả về PDF gốc nếu có lỗi
     
     def generate_pdf(self, salary_dto: SalaryDTO, use_password: bool = True) -> bytes:
@@ -446,7 +446,7 @@ class PayslipGenerator:
                 filename = f"{salary_dto.file_subject}_{salary_dto.employee_fullname}.pdf"
                 results.append((filename, pdf_content))
             except Exception as e:
-                logging.error(f"Lỗi tạo phiếu lương cho {salary_dto.employee_code}: {e}")
+                logger.error(f"Lỗi tạo phiếu lương cho {salary_dto.employee_code}: {e}")
                 results.append((f"error_{salary_dto.employee_code}.txt", str(e).encode()))
         return results
     
@@ -464,5 +464,5 @@ class PayslipGenerator:
 
             return True
         except Exception as e:
-            logging.error(f"Lỗi lưu payslip: {e}")
+            logger.error(f"Lỗi lưu payslip: {e}")
             return False 

@@ -1,5 +1,5 @@
 import smtplib
-import logging
+from Applications.log_writer import logger
 from email.message import EmailMessage
 from Models.constants import EmailConfigure as ec
 from Models.salary_dto import SalaryDTO
@@ -107,7 +107,7 @@ def send_mail_and_write_excel_status(
 
     else:
         messagebox.showerror("Lỗi", "Số lượng bản ghi lương và dữ liệu danh sách phiếu lương không khớp. Vui lòng báo cáo với quản trị viên.")
-        logging.error(f"Số lượng bản ghi đọc từ file excel: {len(salary_dtos)} và dữ liệu danh sách phiếu lương {len(payslips)} không bằng nhau.")
+        logger.error(f"Số lượng bản ghi đọc từ file excel: {len(salary_dtos)} và dữ liệu danh sách phiếu lương {len(payslips)} không bằng nhau.")
         return None
 
     # Ghi ra file excel
@@ -174,7 +174,7 @@ def send_email_with_attachment(
             smtp.send_message(msg)
         return ""
     except Exception as e:
-        logging.exception("Lỗi gửi email:", exc_info=e)
+        logger.exception(f"Lỗi gửi email: {e}")
         if( hasattr(e, 'smtp_code') and (e.smtp_code == 535 or e.smtp_code == 550 or e.smtp_code == 554)):
             return str(e.smtp_code)
         
