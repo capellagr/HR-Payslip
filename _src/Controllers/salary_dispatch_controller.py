@@ -1,6 +1,6 @@
 from tkinter import messagebox
 from Applications.payslip_generator import PayslipGenerator
-from Models.appconfig_dto import AppConfigDTO
+
 from Models.constants import EmailConfigure as ec
 from Applications.email_sender import send_mail_and_write_excel_status
 from Applications.appconfig_helper import wirte_appconfig
@@ -26,19 +26,10 @@ def send_salary_notification(mailuser:str, mailpass:str, mailfrom:str, folder_pa
             mailuser=mailuser,
             mailpass=mailpass,
             mailfrom=mailfrom,
-            file_bytes=file_bytes
+            file_bytes=file_bytes,
+            folder_path=folder_path
         )
 
-        #lưu thông tin cấu hình vào file json
-        appconfig = AppConfigDTO(
-            email_from=mailfrom,
-            username=mailuser,
-            folder_save_pdf=folder_path,
-            email_body= ec.HTML_BODY
-        )
-        msg =wirte_appconfig(appconfig)
-        if(len(msg) > 0): messagebox.showerror("Lỗi", "Lỗi ghi cấu hình. Vui lòng liên hệ quản trị viên.")
-        
         #lưu file pdf vào folder đã chọn
         isSaved = PayslipGenerator.save_payslip(folder_path,f"{salary_dtos[0].file_subject}", payslips)
         if(isSaved is False):

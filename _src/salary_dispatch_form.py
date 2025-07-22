@@ -1,7 +1,9 @@
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
 import os
 import threading
+import Applications.log_writer
+import logging
+from tkinter import filedialog, messagebox, ttk
 from Controllers.salary_dispatch_controller import send_salary_notification
 from Applications.appconfig_helper import read_appconfig
 
@@ -82,8 +84,10 @@ def send_email():
 
             # Thông báo
             messagebox.showinfo("Thành công", "Email đã được gửi thành công!")
+            logging.info("Email đã được gửi thành công.")   
         except Exception as e:
-            messagebox.showerror("Lỗi", f"Không thể gửi email: {str(e)}")
+            messagebox.showerror("Lỗi", f"Không thể gửi email. Vui lòng thông báo với quản trị viên.")
+            logging.exception("Lỗi khi gửi email", exc_info=e)
         finally:
             #xóa popup
             loader_window.destroy()
@@ -134,9 +138,10 @@ def set_autofill():
     if( appconfig_result):
         email_from_entry.insert(0, appconfig_result.email_from)
         username_entry.insert(0, appconfig_result.username)
+        password_entry.insert(0, appconfig_result.password)
+
         short_path_var.set(appconfig_result.folder_save_pdf)
         folder_path_var.set(appconfig_result.folder_save_pdf)
-
 
 # Khung trung tâm để căn giữa
 frame = tk.Frame(root)

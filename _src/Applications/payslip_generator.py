@@ -1,4 +1,5 @@
 import os
+import logging
 import math
 from typing import List
 from reportlab.lib.pagesizes import A4
@@ -53,25 +54,8 @@ class PayslipGenerator:
                 }
             ]
             
-            for config in font_configs:
-                if os.path.exists(config['regular']):
-                    # Register regular font
-                    pdfmetrics.registerFont(TTFont('Vietnamese', config['regular']))
-                    print(f"✅ Registered regular font: {config['regular']}")
-                    
-                    # Register bold font if available
-                    if os.path.exists(config['bold']):
-                        pdfmetrics.registerFont(TTFont('Vietnamese-Bold', config['bold']))
-                        print(f"✅ Registered bold font: {config['bold']}")
-                    else:
-                        # Use regular font as fallback for bold
-                        pdfmetrics.registerFont(TTFont('Vietnamese-Bold', config['regular']))
-                        print(f"⚠️ Bold font not found, using regular as fallback")
-                    return
-            
-            print("⚠️ No Vietnamese fonts found, using default")
         except Exception as e:
-            print(f"⚠️ Font registration failed: {e}")
+            logging.error(f"Không thể đăng ký font: {e}")
     
     def _setup_custom_styles(self):
         """Setup custom paragraph styles for Vietnamese text"""
@@ -437,7 +421,7 @@ class PayslipGenerator:
             
             return output_buffer.getvalue()
         except Exception as e:
-            print(f"⚠️ Lỗi khi thêm mật khẩu: {e}")
+            logging.error(f"Lỗi khi thêm mật khẩu: {e}")
             return pdf_content  # Trả về PDF gốc nếu có lỗi
     
     def generate_pdf(self, salary_dto: SalaryDTO, use_password: bool = True) -> bytes:
@@ -448,7 +432,6 @@ class PayslipGenerator:
             # Sử dụng CCCD làm mật khẩu
             password = str(salary_dto.CCCD).strip()
             if password:
-                print(f"🔒 Thêm mật khẩu cho PDF: {salary_dto.employee_code} (password: {password})")
                 return self.add_password_to_pdf(pdf_content, password)
         
         return pdf_content
@@ -463,7 +446,7 @@ class PayslipGenerator:
                 filename = f"{salary_dto.file_subject}_{salary_dto.employee_fullname}.pdf"
                 results.append((filename, pdf_content))
             except Exception as e:
-                print(f"Error generating payslip for {salary_dto.employee_code}: {e}")
+                logging.error(f"Lỗi tạo phiếu lương cho {salary_dto.employee_code}: {e}")
                 results.append((f"error_{salary_dto.employee_code}.txt", str(e).encode()))
         return results
     
@@ -481,5 +464,5 @@ class PayslipGenerator:
 
             return True
         except Exception as e:
-            print(f"Error saving payslip: {e}")
+            logging.error(f"Lỗi lưu payslip: {e}")
             return False 

@@ -1,4 +1,5 @@
 import smtplib
+import logging
 from email.message import EmailMessage
 from Models.constants import EmailConfigure as ec
 from Models.salary_dto import SalaryDTO
@@ -8,7 +9,8 @@ from openpyxl.styles import PatternFill, Font, Border, Side, Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl import load_workbook
 from tkinter import messagebox
-from Applications.appconfig_helper import read_appconfig
+from Applications.appconfig_helper import read_userconfig, wirte_appconfig, wirte_userconfig
+from Models.appconfig_dto import AppConfigDTO, UserConfigDTO
 
 #Hàm gửi email và ghi log ra file excel
 def send_mail_and_write_excel_status(
@@ -17,7 +19,8 @@ def send_mail_and_write_excel_status(
         mailuser: str,
         mailpass: str,
         mailfrom:str,
-        file_bytes: bytes
+        file_bytes: bytes,
+        folder_path: str
 ) -> bytes:
     #Đọc nội dung file excel
     wb = load_workbook(BytesIO(file_bytes))
@@ -59,6 +62,10 @@ def send_mail_and_write_excel_status(
 
     #Gửi từng email một
     if(len(salary_dtos) == len(payslips)):
+        #Đọc file userconfig.json
+        userconfig = read_userconfig(folder_path)
+        htmlBody = ec.HTML_BODY.format(month=salary_dtos[0].month, year=salary_dtos[0].year) if(not userconfig or not userconfig.email_body) else userconfig.email_body.format(month=salary_dtos[0].month, year=salary_dtos[0].year)
+        
         for i, row in enumerate(range(2, ws.max_row + 1), start=0):
             salary_dto = salary_dtos[i]
             paylip = payslips[i]
@@ -73,8 +80,7 @@ def send_mail_and_write_excel_status(
                     subject= salary_dto.file_subject,
                     file_bytes=filecontent,
                     filename=filename,
-                    month=salary_dto.month,
-                    year=salary_dto.year
+                    htmlBody=htmlBody
                 )
             
             # bắt lỗi xác thực và phân quyền
@@ -100,13 +106,37 @@ def send_mail_and_write_excel_status(
         notification_cell.alignment = Alignment(wrap_text=True)
 
     else:
-        messagebox.showerror("Lỗi", "Số lượng bản ghi lương và dữ liệu danh sách phiếu lương không khớp. Vui lòng báo cáo với quản trị viên")
+        messagebox.showerror("Lỗi", "Số lượng bản ghi lương và dữ liệu danh sách phiếu lương không khớp. Vui lòng báo cáo với quản trị viên.")
+        logging.error(f"Số lượng bản ghi đọc từ file excel: {len(salary_dtos)} và dữ liệu danh sách phiếu lương {len(payslips)} không bằng nhau.")
         return None
 
     # Ghi ra file excel
     output_stream = BytesIO()
     wb.save(output_stream)
     output_stream.seek(0)
+
+    #lưu thông tin cấu hình vào file  appconfig.json
+    appconfig = AppConfigDTO(
+        email_from=mailfrom,
+        username=mailuser,
+        password=mailpass,
+        folder_save_pdf=folder_path
+    )
+    appmsg =wirte_appconfig(appconfig)
+    if(len(appmsg) > 0): 
+        messagebox.showerror("Lỗi", "Lỗi ghi cấu hình vào appconfig. Vui lòng liên hệ quản trị viên.")
+        return None
+    
+    #lưu thông tin cấu hình vào file userconfig.json
+    userconfig = UserConfigDTO(
+        email_body = ec.HTML_BODY,
+    )
+    usermsg =wirte_userconfig(folder_path, userconfig)
+    if(len(usermsg) > 0): 
+        messagebox.showerror("Lỗi", "Lỗi ghi cấu hình user config. Vui lòng liên hệ quản trị viên.")
+        print(f"Error: {usermsg}")
+        return None
+
     return output_stream.read()
 
 # Hàm gửi mail có đính kèm file
@@ -118,16 +148,13 @@ def send_email_with_attachment(
         subject: str,
         file_bytes: bytes,
         filename: str,
-        month: int,
-        year: int
+        htmlBody: str
 ) -> str:
     msg = EmailMessage()
     msg['From'] = from_address if from_address else sender_email
     msg['To'] = recipient_email
     msg['Subject'] = subject
 
-    appconfig = read_appconfig()
-    htmlBody = ec.HTML_BODY.format(month=month, year=year) if(not appconfig or not appconfig.email_body) else appconfig.email_body.format(month=month, year=year)
     msg.set_content(htmlBody, subtype='html')
 
     # Đính kèm file
@@ -147,8 +174,10 @@ def send_email_with_attachment(
             smtp.send_message(msg)
         return ""
     except Exception as e:
+        logging.exception("Lỗi gửi email:", exc_info=e)
         if( hasattr(e, 'smtp_code') and (e.smtp_code == 535 or e.smtp_code == 550 or e.smtp_code == 554)):
             return str(e.smtp_code)
+        
         return f"Lỗi gửi mail: {e}" 
 
 

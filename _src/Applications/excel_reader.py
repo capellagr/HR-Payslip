@@ -1,12 +1,12 @@
 import pandas as pd
+import logging
 from io import BytesIO
 from typing import List
 from Models.salary_dto import SalaryDTO
 from Models.constants import TitleSalaryExcel as title
 
+#Đọc file excel và chuyển đổi thành danh sách SalaryDTO
 def read_excel(file_bytes: bytes) -> List[SalaryDTO]:
-    "Reads an Excel file and returns a list of SalaryDTO objects."
-
     excelData = pd.read_excel(BytesIO(file_bytes), engine='openpyxl')
 
     salary_dtos = []
