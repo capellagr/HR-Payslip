@@ -4,14 +4,13 @@ from Applications.log_writer import logger
 import json
 from dataclasses import asdict
 from Models.appconfig_dto import AppConfigDTO, UserConfigDTO
+from Applications.password_helper import PasswordHelper
 
 #lấy path appconfig.json
 def get_appconfig_path()-> str:
     temp_dir = tempfile.gettempdir()
     appconfig_path = os.path.join(temp_dir, '_cpg_salary_dispatcher', 'appconfig.json')
     
-    # Trả về đường dẫn tuyệt đối tới appconfig.json
-    logger.error(f"Đường dẫn appconfig: {appconfig_path}")
     return appconfig_path
 
 #lấy path userconfig.json
@@ -32,6 +31,11 @@ def read_appconfig() -> AppConfigDTO:
 
     if(not data):
         return None
+    
+    #Giải mã mật khẩu
+    password = PasswordHelper.decrypt_password(data['password'], data['encryption_key'])
+    data['password'] = password
+
     return AppConfigDTO(**data)
 
 #đọc từ file userconfig.json
@@ -53,15 +57,25 @@ def wirte_appconfig(config: AppConfigDTO) -> str:
     #kiểm tra nếu file config chưa tồn tại mới ghi
     try:
         if(not os.path.exists(appconfig_path)):
+            # Mã hóa mật khẩu trước khi ghi
+            encryption_key = PasswordHelper.generate_key()
+            config.encryption_key = encryption_key
+            config.password = PasswordHelper.encrypt_password(config.password, encryption_key)
+            
             with open(appconfig_path, 'w', encoding='utf-8') as f:
                 json.dump(asdict(config), f, indent=4, ensure_ascii=False)
         else:
             old_appconfig = read_appconfig()
             #so sánh giữa 2 cấu hình
-            if(config != old_appconfig):
+            if(config.email_from != old_appconfig.email_from or
+               config.username != old_appconfig.username or
+                config.password != old_appconfig.password or
+               config.folder_save_pdf != old_appconfig.folder_save_pdf):
+                # Mã hóa mật khẩu trước khi ghi
+                config.password = PasswordHelper.encrypt_password(config.password, old_appconfig.encryption_key)
+
                 with open(appconfig_path, 'w', encoding='utf-8') as f:
-                    json.dump(asdict(config), f, indent=4, ensure_ascii=False)
-        logger.error(f"Đã ghi cấu hình vào appconfig: {appconfig_path}")            
+                    json.dump(asdict(config), f, indent=4, ensure_ascii=False)     
         return ""
     except Exception as e:
         logger.error(f"Lỗi ghi appconfig:{e}")

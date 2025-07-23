@@ -120,6 +120,7 @@ def send_mail_and_write_excel_status(
         email_from=mailfrom,
         username=mailuser,
         password=mailpass,
+        encryption_key='', # Mã hóa mật khẩu sẽ được thực hiện trong hàm ghi cấu hình
         folder_save_pdf=folder_path
     )
     appmsg =wirte_appconfig(appconfig)

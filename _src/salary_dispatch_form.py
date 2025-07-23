@@ -62,7 +62,7 @@ def send_email():
 
         try:
             #gửi email
-            bytes_result = send_salary_notification(
+            bytes_result, month, year = send_salary_notification(
                 mailuser=email, 
                 mailpass=password, 
                 mailfrom=email_from,
@@ -75,7 +75,8 @@ def send_email():
             save_path = filedialog.asksaveasfilename(
                 defaultextension=".xlsx",
                 filetypes=[("Excel files", "*.xlsx")],
-                title="Lưu file"
+                title="Lưu file",
+                initialfile=f"file_luong_da_gui {month}.{year}.xlsx"
             )
             if save_path:
                 with open(save_path, "wb") as f:
