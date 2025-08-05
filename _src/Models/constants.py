@@ -42,7 +42,7 @@ class TitleSalaryExcel:
     STANDARD_ALLOWANCE = "Phụ cấp đặc thù công việc (tiêu chuẩn)"
     MEAL_SUPPORT = "Hỗ trợ ăn ca"
     PARKING_SUPPORT = "Hỗ trợ gửi xe"
-    WELFARE = "Phúc lợi Lễ/Tết /Truy thu truy lĩnh lương"
+    WELFARE = "Phúc lợi Lễ/Tết /Truy thu truy lĩnh lương/ Phép chưa nghỉ"
     OTHER_AMOUNTS = "Các khoản khác (truy lĩnh/tạm ứng,…)"
     TOTAL_SALARY = "Tổng thu nhâp tháng"
     BHXH_AMOUNT = "BHXH (10.5%) và CĐ phí (0.5%) theo lương cơ bản"

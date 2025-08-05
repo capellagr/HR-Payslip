@@ -307,7 +307,7 @@ class PayslipGenerator:
                 ["1. BHXH (10.5%) và CĐ phí (0.5%) theo lương cơ bản", self.format_currency(salary_dto.bhxh_amount)],
                 ["2. Thuế TNCN", self.format_currency(salary_dto.tncn_tax)],
                 ["3. Khấu trừ tạm ứng", self.format_currency(salary_dto.advance_deduction)],
-                ["4. Các khoản truy thu khác (Tạm ứng)", self.format_currency(salary_dto.other_recoveries)]
+                ["4. Các khoản truy thu khác (nếu có)", self.format_currency(salary_dto.other_recoveries)]
             ]
             deduction_table = Table(deduction_data, colWidths=[130*mm, 44*mm])
             deduction_table.setStyle(TableStyle([
@@ -365,10 +365,10 @@ class PayslipGenerator:
             # Chú thích cuối trang với border - liền với section trước
             note = (
                 '<i>Lưu ý:<br/>'
-                'Theo quy định của pháp luật, từ 01/07/2025 mức đóng đoàn phí hàng tháng giảm từ 1% xuống bằng 0.5% tiền lương đóng BHXH và tối đa không quá 10% lương cơ sở (tối đa 234,000).</i>'
-                '<i>Mọi thắc mắc Anh/chị vui lòng liên hệ Ms Hoàng Thị Hường – Tel: 0982359689 – Email: </i>'
-                '<i><a href="mailto:huong.ht@cpgvella.com.vn"><font color="#0000ff">huong.ht@cpgvella.com.vn</font></a></i>.<br/>'
-                '<i>CBNV có trách nhiệm bảo mật phần lương chi tiết của mình. Trường hợp tiết lộ cho bên thứ 3 hoặc cố tình tìm hiểu lương của người khác sẽ bị xử lý kỷ luật như trường hợp tiết lộ bí mật kinh doanh của Công ty./.</i>'
+                '- Theo quy định của pháp luật, từ 01/07/2025 mức đóng đoàn phí hàng tháng giảm từ 1% xuống bằng 0.5% tiền lương đóng BHXH và tối đa không quá 10% lương cơ sở (tối đa 234,000).</i>'
+                '<i>- Mọi thắc mắc Anh/chị vui lòng liên hệ Ms Hoàng Thị Hường – Tel: 0982359689 – Email: </i>'
+                '<i><a href="mailto:huong.ht@capella.com.vn"><font color="#0000ff">huong.ht@capella.com.vn</font></a></i>.<br/>'
+                '<i>- CBNV có trách nhiệm bảo mật phần lương chi tiết của mình. Trường hợp tiết lộ cho bên thứ 3 hoặc cố tình tìm hiểu lương của người khác sẽ bị xử lý kỷ luật như trường hợp tiết lộ bí mật kinh doanh của Công ty./.</i>'
             )
             
             # Tạo bảng cho note để có border
