@@ -289,7 +289,9 @@ class PayslipGenerator:
                 fontName='TimesNewRoman-Bold')
             
             section3_header_para = Paragraph('III. CÁC KHOẢN TRỪ THEO QUY ĐỊNH', section3_header_style)
-            section3_header_table = Table([[section3_header_para]], colWidths=[174*mm])
+            section3_value_para = Paragraph(self.format_currency(salary_dto.total_deduction), section3_header_style)
+            
+            section3_header_table = Table([[section3_header_para,section3_value_para]], colWidths=[174*mm])
             section3_header_table.setStyle(TableStyle([
                 ('LINEABOVE', (0,0), (-1,0), 0, colors.black),  # No top border - liền với section trước
                 ('LINEBELOW', (0,-1), (-1,-1), 0, colors.black),  # No bottom border
