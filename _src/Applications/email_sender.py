@@ -95,15 +95,15 @@ def send_mail_and_write_excel_status(
             
             status = 'OK' if len(msg) == 0 else 'NOK'
 
-        # Ghi thông tin vào ô trạng thái
-        status_cell = ws.cell(row=row, column=status_col, value=status)
-        status_cell.font = font_success if status == 'OK' else font_fail
-        status_cell.border = thin_border
-        status_cell.alignment = Alignment(horizontal='center')
-        # Ghi thông tin vào ô thông báo
-        notification_cell = ws.cell(row=row, column=notification_col, value=msg)
-        notification_cell.border = thin_border
-        notification_cell.alignment = Alignment(wrap_text=True)
+            # Ghi thông tin vào ô trạng thái
+            status_cell = ws.cell(row=row, column=status_col, value=status)
+            status_cell.font = font_success if status == 'OK' else font_fail
+            status_cell.border = thin_border
+            status_cell.alignment = Alignment(horizontal='center')
+            # Ghi thông tin vào ô thông báo
+            notification_cell = ws.cell(row=row, column=notification_col, value=msg)
+            notification_cell.border = thin_border
+            notification_cell.alignment = Alignment(wrap_text=True)
 
     else:
         messagebox.showerror("Lỗi", "Số lượng bản ghi lương và dữ liệu danh sách phiếu lương không khớp. Vui lòng báo cáo với quản trị viên.")
