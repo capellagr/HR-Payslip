@@ -194,7 +194,8 @@ class PayslipGenerator:
             
             work_data = [
                 ["Tổng công tiêu chuẩn:", self.format_currency(salary_dto.standard_labor)],
-                ["Tổng ngày công thực tế tính lương:", self.format_currency(salary_dto.actual_work_days)]
+                ["Tổng ngày công thực tế tính lương:", self.format_currency(salary_dto.actual_work_days)],
+                ["Tổng ngày nghỉ không hưởng lương:", self.format_currency(salary_dto.total_unpaid_leave_days)],
             ]
             work_table = Table(work_data, colWidths=[130*mm, 44*mm])
             work_table.setStyle(TableStyle([
@@ -288,10 +289,16 @@ class PayslipGenerator:
                 textColor=colors.white, 
                 fontName='TimesNewRoman-Bold')
             
-            section3_header_para = Paragraph('III. CÁC KHOẢN TRỪ THEO QUY ĐỊNH', section3_header_style)
-            section3_value_para = Paragraph(self.format_currency(salary_dto.total_deduction), section3_header_style)
+            section3_value_style = ParagraphStyle('section3_value', 
+                fontSize=11, 
+                textColor=colors.white, 
+                alignment=TA_RIGHT,
+                fontName='TimesNewRoman-Bold')
             
-            section3_header_table = Table([[section3_header_para,section3_value_para]], colWidths=[174*mm])
+            section3_header_para = Paragraph('III. CÁC KHOẢN TRỪ THEO QUY ĐỊNH', section3_header_style)
+            section3_value_para = Paragraph(self.format_currency(salary_dto.total_deduction), section3_value_style)
+            
+            section3_header_table = Table([[section3_header_para,section3_value_para]], colWidths=[130*mm, 44*mm])
             section3_header_table.setStyle(TableStyle([
                 ('LINEABOVE', (0,0), (-1,0), 0, colors.black),  # No top border - liền với section trước
                 ('LINEBELOW', (0,-1), (-1,-1), 0, colors.black),  # No bottom border
@@ -367,10 +374,12 @@ class PayslipGenerator:
             # Chú thích cuối trang với border - liền với section trước
             note = (
                 '<i>Lưu ý:<br/>'
-                '- Theo quy định của pháp luật, từ 01/07/2025 mức đóng đoàn phí hàng tháng giảm từ 1% xuống bằng 0.5% tiền lương đóng BHXH và tối đa không quá 10% lương cơ sở (tối đa 234,000).</i>'
-                '<i>- Mọi thắc mắc Anh/chị vui lòng liên hệ Ms Hoàng Thị Hường – Tel: 0982359689 – Email: </i>'
+                '- Theo quy định của pháp luật, từ 01/07/2025 mức đóng đoàn phí hàng tháng giảm từ 1% xuống bằng 0.5% tiền lương đóng</i>'
+                '<i>   BHXH và tối đa không quá 10% lương cơ sở (tối đa 234,000).</i>'
+                '<i><br/>- Mọi thắc mắc Anh/chị vui lòng liên hệ Ms Hoàng Thị Hường – Tel: 0982359689 – Email: </i>'
                 '<i><a href="mailto:huong.ht@capella.com.vn"><font color="#0000ff">huong.ht@capella.com.vn</font></a></i>.<br/>'
-                '<i>- CBNV có trách nhiệm bảo mật phần lương chi tiết của mình. Trường hợp tiết lộ cho bên thứ 3 hoặc cố tình tìm hiểu lương của người khác sẽ bị xử lý kỷ luật như trường hợp tiết lộ bí mật kinh doanh của Công ty./.</i>'
+                '<i>- CBNV có trách nhiệm bảo mật phần lương chi tiết của mình. Trường hợp tiết lộ cho bên thứ 3 hoặc cố tình tìm hiểu lương của</i>'
+                '<i>   người khác sẽ bị xử lý kỷ luật như trường hợp tiết lộ bí mật kinh doanh của Công ty./.</i>'
             )
             
             # Tạo bảng cho note để có border
