@@ -300,11 +300,15 @@ class PayslipGenerator:
             
             section3_header_table = Table([[section3_header_para,section3_value_para]], colWidths=[130*mm, 44*mm])
             section3_header_table.setStyle(TableStyle([
+                ('ALIGN', (0,0), (0,-1), 'LEFT'),
+                ('ALIGN', (1,0), (1,-1), 'RIGHT'),
                 ('LINEABOVE', (0,0), (-1,0), 0, colors.black),  # No top border - liền với section trước
-                ('LINEBELOW', (0,-1), (-1,-1), 0, colors.black),  # No bottom border
+                ('LINEBELOW', (0,-1), (-1,-1), 1, colors.black),  # Bottom border
                 ('LINEBEFORE', (0,0), (0,-1), 1, colors.black),  # Left border
                 ('LINEAFTER', (-1,0), (-1,-1), 1, colors.black),  # Right border
+                ('INNERGRID', (0,0), (-1,-1), 0.5, colors.black),  # Inner grid mỏng hơn để đồng nhất
                 ('BACKGROUND', (0,0), (-1,-1), colors.Color(0, 0.69, 0.31)),  # #00b050
+                ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
                 ('BOTTOMPADDING', (0,0), (-1,-1), 6),
                 ('TOPPADDING', (0,0), (-1,-1), 6),
                 ('LEFTPADDING', (0,0), (-1,-1), 6),
@@ -325,10 +329,10 @@ class PayslipGenerator:
                 ('ALIGN', (0,0), (0,-1), 'LEFT'),
                 ('ALIGN', (1,0), (1,-1), 'RIGHT'),
                 ('LINEABOVE', (0,0), (-1,0), 0, colors.black),  # No top border
-                ('LINEBELOW', (0,-1), (-1,-1), 0, colors.black),  # No bottom border
+                ('LINEBELOW', (0,-1), (-1,-1), 1, colors.black),  # Bottom border
                 ('LINEBEFORE', (0,0), (0,-1), 1, colors.black),  # Left border
                 ('LINEAFTER', (-1,0), (-1,-1), 1, colors.black),  # Right border
-                ('INNERGRID', (0,0), (-1,-1), 0.5, colors.black),
+                ('INNERGRID', (0,0), (-1,-1), 0.5, colors.black),  # Inner grid mỏng hơn để đồng nhất
                 ('BACKGROUND', (0,0), (-1,-1), colors.white),
                 ('BOTTOMPADDING', (0,0), (-1,-1), 4),
                 ('TOPPADDING', (0,0), (-1,-1), 4),
@@ -374,7 +378,7 @@ class PayslipGenerator:
             # Chú thích cuối trang với border - liền với section trước
             note = (
                 '<i>Lưu ý:<br/>'
-                '- Theo quy định của pháp luật, từ 01/07/2025 mức đóng đoàn phí hàng tháng giảm từ 1% xuống bằng 0.5% tiền lương đóng</i>'
+                '- Theo quy định của pháp luật, từ 01/07/2025 mức đóng đoàn phí công đoàn hàng tháng giảm từ 1% xuống bằng 0.5% tiền lương đóng</i>'
                 '<i>   BHXH và tối đa không quá 10% lương cơ sở (tối đa 234,000).</i>'
                 '<i><br/>- Mọi thắc mắc Anh/chị vui lòng liên hệ Ms Hoàng Thị Hường – Tel: 0982359689 – Email: </i>'
                 '<i><a href="mailto:huong.ht@capella.com.vn"><font color="#0000ff">huong.ht@capella.com.vn</font></a></i>.<br/>'
