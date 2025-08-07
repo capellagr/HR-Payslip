@@ -33,7 +33,7 @@ Dự án **Cpg-Salary-Dispatcher** được xây dựng nhằm tự động hóa
     ```bash
     pyinstaller --onefile --windowed salary_dispatch_form.py
     ```
-
+    *Lưu ý:* để chạy câu lệnh đóng gói cần cd vào `_src/`
 3. **File exe sẽ được tạo trong thư mục `dist/`.**
 
 ---
