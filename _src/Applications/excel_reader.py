@@ -7,7 +7,7 @@ from Models.constants import TitleSalaryExcel as title
 
 #Đọc file excel và chuyển đổi thành danh sách SalaryDTO
 def read_excel(file_bytes: bytes) -> List[SalaryDTO]:
-    excelData = pd.read_excel(BytesIO(file_bytes), engine='openpyxl')
+    excelData = pd.read_excel(BytesIO(file_bytes), engine='openpyxl',dtype={title.CCCD: str})
 
     salary_dtos = []
     for index, row in excelData.iterrows():

@@ -11,6 +11,8 @@ def send_salary_notification(mailuser:str, mailpass:str, mailfrom:str, folder_pa
         if not salary_dtos:
            messagebox.showerror("Lỗi đọc file","Lỗi đọc file excel. Vui lòng liên hệ quản trị viên")
         
+        print(salary_dtos)
+
         # Tạo payslips
         payslip_generator = PayslipGenerator()
         payslips = payslip_generator.generate_payslips(salary_dtos)
