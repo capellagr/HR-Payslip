@@ -99,6 +99,23 @@ class PayslipGenerator:
         except (ValueError, TypeError):
             return "0"
     
+    def format_number(self, value: float) -> str:
+        """Format number values"""
+        if value is None or value == 0:
+            return "0"
+    
+        if str(value).lower() == 'nan' or (isinstance(value, float) and math.isnan(value)):
+            return "0"
+    
+        try:
+            number = float(value)
+            if number.is_integer():
+                return f"{int(number):,}".replace(",", ".")
+            else:
+                return f"{number:,.1f}".replace(",", ".")
+        except (ValueError, TypeError):
+            return "0"
+
     def format_date(self, date_str: str) -> str:
         """Format date string"""
         if not date_str or str(date_str).lower() == "nan":
@@ -158,8 +175,10 @@ class PayslipGenerator:
             info_table = Table(info_data, colWidths=[43.5*mm, 43.5*mm, 43.5*mm, 43.5*mm])
             info_table.setStyle(TableStyle([
                 ('FONTNAME', (0,0), (-1,-1), 'TimesNewRoman'),
+                ('FONTNAME', (1,2), (1,2), 'TimesNewRoman-Bold'),
                 ('FONTSIZE', (0,0), (-1,-1), 10),
                 ('ALIGN', (0,0), (-1,-1), 'LEFT'),
+                ('ALIGN', (3,0), (3,0), 'CENTER'),
                 ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
                 ('SPAN', (1,1), (3,1)),
                 ('SPAN', (1,2), (3,2)),
@@ -191,18 +210,19 @@ class PayslipGenerator:
                 ('RIGHTPADDING', (0,0), (-1,-1), 6),
             ]))
             story.append(section1_header_table)
-            
+
             work_data = [
-                ["Tổng công tiêu chuẩn:", self.format_currency(salary_dto.standard_labor)],
-                ["Tổng ngày công thực tế tính lương:", self.format_currency(salary_dto.actual_labor)],
-                ["Tổng ngày nghỉ không hưởng lương:", self.format_currency(salary_dto.total_unpaid_leave_days)],
+                ["Tổng công tiêu chuẩn:", self.format_number(salary_dto.standard_labor)],
+                ["Tổng ngày công thực tế tính lương:", self.format_number(salary_dto.actual_labor)],
+                ["Tổng ngày nghỉ không hưởng lương:", self.format_number(salary_dto.total_unpaid_leave_days)],
             ]
             work_table = Table(work_data, colWidths=[130*mm, 44*mm])
             work_table.setStyle(TableStyle([
-                ('FONTNAME', (0,0), (-1,-1), 'TimesNewRoman'),
+                ('FONTNAME', (0,0), (2,1), 'TimesNewRoman-Bold'),
+                ('FONTNAME', (0,2), (2,2), 'TimesNewRoman'),
                 ('FONTSIZE', (0,0), (-1,-1), 10),
                 ('ALIGN', (0,0), (-1,-1), 'LEFT'),
-                ('ALIGN', (1,0), (1,-1), 'RIGHT'),
+                ('ALIGN', (1,0), (1,-1), 'CENTER'),
                 ('LINEABOVE', (0,0), (-1,0), 1, colors.black),  # Top border
                 ('LINEBELOW', (0,-1), (-1,-1), 0, colors.black),  # No bottom border
                 ('LINEBEFORE', (0,0), (0,-1), 1, colors.black),  # Left border
