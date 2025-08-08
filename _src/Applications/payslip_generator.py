@@ -194,7 +194,7 @@ class PayslipGenerator:
             
             work_data = [
                 ["Tổng công tiêu chuẩn:", self.format_currency(salary_dto.standard_labor)],
-                ["Tổng ngày công thực tế tính lương:", self.format_currency(salary_dto.actual_work_days)],
+                ["Tổng ngày công thực tế tính lương:", self.format_currency(salary_dto.actual_labor)],
                 ["Tổng ngày nghỉ không hưởng lương:", self.format_currency(salary_dto.total_unpaid_leave_days)],
             ]
             work_table = Table(work_data, colWidths=[130*mm, 44*mm])
