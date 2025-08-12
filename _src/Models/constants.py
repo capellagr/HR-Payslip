@@ -10,17 +10,25 @@ class EmailConfigure:
     SMTP_PORT: int = 587
     MAIN_TYPE: str = "application"
     SUB_TYPE: str = "pdf"
-    HTML_BODY: str = """
-    <html>
-        <body>
-            <b>Kính gửi: Anh/Chị,</b>
-            <p>Phòng Quản trị Nhân sự xin gửi Anh/Chị Phiếu lương tháng {month} năm {year} được bảo mật bằng mật khẩu để đảm bảo an toàn thông tin. Để xem thông tin chi tiết các khoản thu nhập, khấu trừ phát sinh trong kỳ, Anh/Chị vui lòng nhập mật khẩu là số CMND/CCCD cá nhân hoặc số hộ chiếu</p>
-            <p>Trường hợp cần được làm rõ thông tin, Anh/Chị vui lòng liên hệ đầu mối hỗ trợ của Phòng Quản trị Nhân sự để được giải đáp.</p>
-            <p>Đầu mối hỗ trợ: Ms Hoàng Thị Hường - Tel: 0982359689 – Email: huong.ht@capella.com.vn</p>
-            <p>Trân trọng cảm ơn./.</p>
-        </body>
-    </html>
-"""
+    DEAR:str = "Kính gửi Anh/Chị,"
+    CONTENT:str = "Phòng Quản trị Nhân sự xin gửi Anh/Chị Phiếu lương tháng {month} năm {year} được bảo mật bằng mật khẩu để đảm bảo an toàn thông tin. Để xem thông tin chi tiết các khoản thu nhập, khấu trừ phát sinh trong kỳ, Anh/Chị vui lòng nhập mật khẩu là số CMND/CCCD cá nhân hoặc số hộ chiếu"
+    GUIDELINE:str = "Trường hợp cần được làm rõ thông tin, Anh/Chị vui lòng liên hệ đầu mối hỗ trợ của Phòng Quản trị Nhân sự để được giải đáp."
+    CONTACT:str = "Đầu mối hỗ trợ: Ms Hoàng Thị Hường - Tel: 0982359689 – Email: huong.ht@capella.com.vn"
+    SIGNATURE:str = "Trân trọng cảm ơn./."
+
+    @staticmethod
+    def generate_email_body(dear:str, content:str, guideline:str, contact:str, signature:str)-> str: 
+        return f"""
+        <html>
+            <body>
+                <b>{dear}</b>
+                <p>{content}</p>
+                <p>{guideline}</p>
+                <p>{contact}</p>
+                <p>{signature}</p>
+            </body>
+        </html>
+        """
 
 @dataclass
 class TitleSalaryExcel:

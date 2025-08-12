@@ -10,4 +10,8 @@ class AppConfigDTO:
 
 @dataclass
 class UserConfigDTO: 
-    email_body:str
+    dear:str
+    content:str
+    guideline:str
+    contact:str
+    signature:str

@@ -9,7 +9,7 @@ from openpyxl.styles import PatternFill, Font, Border, Side, Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl import load_workbook
 from tkinter import messagebox
-from Applications.appconfig_helper import read_userconfig, wirte_appconfig, wirte_userconfig
+from Applications.appconfig_helper import read_userconfig, write_appconfig, write_userconfig
 from Models.appconfig_dto import AppConfigDTO, UserConfigDTO
 
 #Hàm gửi email và ghi log ra file excel
@@ -64,8 +64,21 @@ def send_mail_and_write_excel_status(
     if(len(salary_dtos) == len(payslips)):
         #Đọc file userconfig.json
         userconfig = read_userconfig(folder_path)
-        htmlBody = ec.HTML_BODY.format(month=salary_dtos[0].month, year=salary_dtos[0].year) if(not userconfig or not userconfig.email_body) else userconfig.email_body.format(month=salary_dtos[0].month, year=salary_dtos[0].year)
-        
+        if(userconfig):
+            htmlBody = ec.generate_email_body(userconfig.dear,
+                                              userconfig.content.format(month=salary_dtos[0].month, year=salary_dtos[0].year), 
+                                              userconfig.guideline, 
+                                              userconfig.contact,
+                                              userconfig.signature)
+        else:
+            htmlBody = ec.generate_email_body(ec.DEAR, 
+                                              ec.CONTENT.format(month=salary_dtos[0].month, year=salary_dtos[0].year), 
+                                              ec.GUIDELINE,
+                                              ec.CONTACT, 
+                                              ec.SIGNATURE)
+
+        print(htmlBody)
+
         for i, row in enumerate(range(2, ws.max_row + 1), start=0):
             salary_dto = salary_dtos[i]
             paylip = payslips[i]
@@ -123,16 +136,20 @@ def send_mail_and_write_excel_status(
         encryption_key='', # Mã hóa mật khẩu sẽ được thực hiện trong hàm ghi cấu hình
         folder_save_pdf=folder_path
     )
-    appmsg =wirte_appconfig(appconfig)
+    appmsg =write_appconfig(appconfig)
     if(len(appmsg) > 0): 
         messagebox.showerror("Lỗi", "Lỗi ghi cấu hình vào appconfig. Vui lòng liên hệ quản trị viên.")
         return None
     
     #lưu thông tin cấu hình vào file userconfig.json
     userconfig = UserConfigDTO(
-        email_body = ec.HTML_BODY,
+        dear=ec.DEAR,
+        content=ec.CONTENT,
+        guideline=ec.GUIDELINE,
+        contact=ec.CONTACT,
+        signature= ec.SIGNATURE,
     )
-    usermsg =wirte_userconfig(folder_path, userconfig)
+    usermsg =write_userconfig(folder_path, userconfig)
     if(len(usermsg) > 0): 
         messagebox.showerror("Lỗi", "Lỗi ghi cấu hình user config. Vui lòng liên hệ quản trị viên.")
         print(f"Error: {usermsg}")
@@ -175,11 +192,11 @@ def send_email_with_attachment(
             smtp.send_message(msg)
         return ""
     except Exception as e:
-        logger.exception(f"Lỗi gửi email: {e}")
+        logger.error(f"Lỗi gửi email đến {recipient_email}: {e}")
         if( hasattr(e, 'smtp_code') and (e.smtp_code == 535 or e.smtp_code == 550 or e.smtp_code == 554)):
             return str(e.smtp_code)
         
-        return f"Lỗi gửi mail: {e}" 
+        return f"Lỗi gửi email đến {recipient_email}: {e}"
 
 
 

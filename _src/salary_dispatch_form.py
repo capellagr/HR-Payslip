@@ -84,7 +84,7 @@ def send_email():
 
             # Thông báo
             messagebox.showinfo("Thành công", "Email đã được gửi thành công!")
-            logger.info("Email đã được gửi thành công.")   
+            logger.info("Đã gửi  thành công toàn bộ email trong danh sách.")   
         except Exception as e:
             messagebox.showerror("Lỗi", f"Không thể gửi email. Vui lòng thông báo với quản trị viên.")
             logger.error(f"Lỗi khi gửi email: {e}")

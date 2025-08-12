@@ -52,7 +52,7 @@ def read_userconfig(basepath: str) -> UserConfigDTO:
     return UserConfigDTO(**data)
 
 #ghi dữ liệu vào file appconfig.json
-def wirte_appconfig(config: AppConfigDTO) -> str:
+def write_appconfig(config: AppConfigDTO) -> str:
     appconfig_path = get_appconfig_path()
     #kiểm tra nếu file config chưa tồn tại mới ghi
     try:
@@ -82,7 +82,7 @@ def wirte_appconfig(config: AppConfigDTO) -> str:
         return str(e)
     
 #ghi dữ liệu vào file userconfig.json
-def wirte_userconfig(basepath: str,config: UserConfigDTO) -> str:
+def write_userconfig(basepath: str,config: UserConfigDTO) -> str:
     userconfig_path = get_userconfig_path(basepath)
     #kiểm tra nếu file config chưa tồn tại mới ghi
     try:
@@ -95,8 +95,7 @@ def wirte_userconfig(basepath: str,config: UserConfigDTO) -> str:
             if(config != old_appconfig):
                 with open(userconfig_path, 'w', encoding='utf-8') as f:
                     json.dump(asdict(config), f, indent=4, ensure_ascii=False)
-                    
         return ""
     except Exception as e:
-        logger.exception(f"Lỗi ghi userconfig: {e}")
+        logger.error(f"Lỗi ghi userconfig: {e}")
         return str(e)  

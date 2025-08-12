@@ -37,4 +37,4 @@ def send_salary_notification(mailuser:str, mailpass:str, mailfrom:str, folder_pa
         
     except Exception as e:
         logger.error(f"Lỗi trong hàm send_salary_notification: {str(e)}")
-        messagebox.showerror("Error",f"Internal server error: {str(e)}")
+        messagebox.showerror("Error",f"Lỗi hệ thống. Vui lòng liên hệ quản trị viên.")
