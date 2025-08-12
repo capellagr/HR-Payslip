@@ -77,8 +77,6 @@ def send_mail_and_write_excel_status(
                                               ec.CONTACT, 
                                               ec.SIGNATURE)
 
-        print(htmlBody)
-
         for i, row in enumerate(range(2, ws.max_row + 1), start=0):
             salary_dto = salary_dtos[i]
             paylip = payslips[i]
@@ -152,7 +150,6 @@ def send_mail_and_write_excel_status(
     usermsg =write_userconfig(folder_path, userconfig)
     if(len(usermsg) > 0): 
         messagebox.showerror("Lỗi", "Lỗi ghi cấu hình user config. Vui lòng liên hệ quản trị viên.")
-        print(f"Error: {usermsg}")
         return None
 
     return output_stream.read()

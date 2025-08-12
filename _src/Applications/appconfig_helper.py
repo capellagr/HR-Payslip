@@ -89,12 +89,6 @@ def write_userconfig(basepath: str,config: UserConfigDTO) -> str:
         if(not os.path.exists(userconfig_path)):
             with open(userconfig_path, 'w', encoding='utf-8') as f:
                 json.dump(asdict(config), f, indent=4, ensure_ascii=False)
-        else:
-            old_appconfig = read_userconfig(basepath)
-            #so sánh giữa 2 cấu hình
-            if(config != old_appconfig):
-                with open(userconfig_path, 'w', encoding='utf-8') as f:
-                    json.dump(asdict(config), f, indent=4, ensure_ascii=False)
         return ""
     except Exception as e:
         logger.error(f"Lỗi ghi userconfig: {e}")
