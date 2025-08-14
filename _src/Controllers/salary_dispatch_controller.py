@@ -7,15 +7,17 @@ from Applications.excel_reader import read_excel
 def send_salary_notification(mailuser:str, mailpass:str, mailfrom:str, folder_path:str, file_bytes: bytes)-> tuple[bytes, int, int]:
     try:
         # Đọc file excel
-        salary_dtos = read_excel(file_bytes)
+        salary_dtos = read_excel(file_bytes, folder_path)
         if not salary_dtos:
            messagebox.showerror("Lỗi đọc file","Lỗi đọc file excel. Vui lòng liên hệ quản trị viên")
+           return
 
         # Tạo payslips
         payslip_generator = PayslipGenerator()
-        payslips = payslip_generator.generate_payslips(salary_dtos)
+        payslips = payslip_generator.generate_payslips(salary_dtos, folder_path)
         if not payslips:
             messagebox.showerror("Lỗi tạo PDF","Lỗi tạo mẫu pdf. Vui lòng liên hệ quản trị viên.")
+            return
 
         #Gửi email kèm file pdf
         updated_excel_bytes = send_mail_and_write_excel_status(
@@ -32,9 +34,9 @@ def send_salary_notification(mailuser:str, mailpass:str, mailfrom:str, folder_pa
         isSaved = PayslipGenerator.save_payslip(folder_path,f"{salary_dtos[0].file_subject}", payslips)
         if(isSaved is False):
             messagebox.showerror("Lỗi", "Lỗi lưu file PDF vào folder. Vui lòng liên hệ quản trị viên.")
-            logger.error(f"Lỗi lưu file PDF vào folder. Vui lòng liên hệ quản trị viên.")
+            return
+        
         return updated_excel_bytes, salary_dtos[0].month, salary_dtos[0].year
         
     except Exception as e:
-        logger.error(f"Lỗi trong hàm send_salary_notification: {str(e)}")
         messagebox.showerror("Error",f"Lỗi hệ thống. Vui lòng liên hệ quản trị viên.")

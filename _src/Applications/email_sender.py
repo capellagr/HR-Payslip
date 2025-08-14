@@ -1,4 +1,5 @@
 import smtplib
+from Models import constants as constants
 from Applications.log_writer import logger
 from email.message import EmailMessage
 from Models.constants import EmailConfigure as ec
@@ -10,7 +11,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl import load_workbook
 from tkinter import messagebox
 from Applications.appconfig_helper import read_userconfig, write_appconfig, write_userconfig
-from Models.appconfig_dto import AppConfigDTO, UserConfigDTO
+from Models.appconfig_dto import AppConfigDTO, UserConfigDTO, BodyEmailDTO, ExcelTitleDTO, SalaryTemplateDTO
 
 #Hàm gửi email và ghi log ra file excel
 def send_mail_and_write_excel_status(
@@ -64,12 +65,13 @@ def send_mail_and_write_excel_status(
     if(len(salary_dtos) == len(payslips)):
         #Đọc file userconfig.json
         userconfig = read_userconfig(folder_path)
+        #Lấy nội dung email từ cấu hình
         if(userconfig):
-            htmlBody = ec.generate_email_body(userconfig.dear,
-                                              userconfig.content.format(month=salary_dtos[0].month, year=salary_dtos[0].year), 
-                                              userconfig.guideline, 
-                                              userconfig.contact,
-                                              userconfig.signature)
+            htmlBody = ec.generate_email_body(userconfig.cau_hinh_email.kinh_gui,
+                                              userconfig.cau_hinh_email.noi_dung.format(month=salary_dtos[0].month, year=salary_dtos[0].year), 
+                                              userconfig.cau_hinh_email.huong_dan, 
+                                              userconfig.cau_hinh_email.lien_lac,
+                                              userconfig.cau_hinh_email.chu_ky)
         else:
             htmlBody = ec.generate_email_body(ec.DEAR, 
                                               ec.CONTENT.format(month=salary_dtos[0].month, year=salary_dtos[0].year), 
@@ -140,13 +142,7 @@ def send_mail_and_write_excel_status(
         return None
     
     #lưu thông tin cấu hình vào file userconfig.json
-    userconfig = UserConfigDTO(
-        dear=ec.DEAR,
-        content=ec.CONTENT,
-        guideline=ec.GUIDELINE,
-        contact=ec.CONTACT,
-        signature= ec.SIGNATURE,
-    )
+    userconfig = constants.USER_CONFIG
     usermsg =write_userconfig(folder_path, userconfig)
     if(len(usermsg) > 0): 
         messagebox.showerror("Lỗi", "Lỗi ghi cấu hình user config. Vui lòng liên hệ quản trị viên.")
