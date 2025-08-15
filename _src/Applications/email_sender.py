@@ -64,7 +64,10 @@ def send_mail_and_write_excel_status(
     #Gửi từng email một
     if(len(salary_dtos) == len(payslips)):
         #Đọc file userconfig.json
-        userconfig = read_userconfig(folder_path)
+        isVerify, userconfig = read_userconfig(folder_path)
+        if not isVerify:
+            messagebox.showwarning("Cấu hình nguy hiểm", "File cấu hình userconfig.json chứa ký tự đặc biệt và từ khóa nguy hiểm. Vui lòng báo lại quản trị viên.")
+            return
         #Lấy nội dung email từ cấu hình
         if(userconfig):
             htmlBody = ec.generate_email_body(userconfig.cau_hinh_email.kinh_gui,

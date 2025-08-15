@@ -1,5 +1,4 @@
 import os
-from tkinter import messagebox
 import tempfile
 from Applications.log_writer import logger
 import json
@@ -42,12 +41,12 @@ def read_appconfig() -> AppConfigDTO:
     return AppConfigDTO(**data)
 
 #đọc từ file userconfig.json
-def read_userconfig(basepath: str) -> UserConfigDTO:
+def read_userconfig(basepath: str):
     userconfig_path = get_userconfig_path(basepath)
 
     #kiểm tra file có tồn tại không
     if(not os.path.exists(userconfig_path)):
-        return None
+        return True, None
     try:
         with open(userconfig_path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -58,10 +57,9 @@ def read_userconfig(basepath: str) -> UserConfigDTO:
     errors = verify_json_values(data)
     if len(errors) > 0:
         logger.error(f"Lỗi Verify cấu hình userconfig: {errors}")
-        messagebox.showwarning("Cấu hình nguy hiểm", "File cấu hình userconfig.json chứa ký tự đặc biệt và từ khóa nguy hiểm. Vui lòng báo lại quản trị viên.")
-        return None
+        return False, None
     
-    return from_dict(UserConfigDTO, data)
+    return True, from_dict(UserConfigDTO, data)
 
 #ghi dữ liệu vào file appconfig.json
 def write_appconfig(config: AppConfigDTO) -> str:

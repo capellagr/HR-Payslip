@@ -1,4 +1,5 @@
 import pandas as pd
+from tkinter import messagebox
 from Applications.log_writer import logger
 from io import BytesIO
 from typing import List
@@ -8,7 +9,7 @@ from Models.appconfig_dto import ExcelTitleDTO
 from Applications.appconfig_helper import read_userconfig
 
 #Đọc file excel và chuyển đổi thành danh sách SalaryDTO
-def read_excel(file_bytes: bytes, folder_path:str) -> List[SalaryDTO]:
+def read_excel(file_bytes: bytes, folder_path:str):
     salary_dtos = []
     try:
         excelData = pd.read_excel(BytesIO(file_bytes), engine='openpyxl',dtype={TitleSalaryExcel.CCCD: str})
@@ -16,9 +17,12 @@ def read_excel(file_bytes: bytes, folder_path:str) -> List[SalaryDTO]:
         logger.error(f"Lỗi trong tại hàm read_excel: {str(e)}")
     #đọc tiêu đề cột từ file cấu hình
     try:
-        userconfig = read_userconfig(folder_path)
+        isVerify, userconfig = read_userconfig(folder_path)
+        if not isVerify:
+            return isVerify, None
     except Exception as e:
         logger.error(f"Lỗi trong tại hàm read_userconfig: {str(e)}")
+        return True, None
 
     excel_config = userconfig.cau_hinh_excel if userconfig else ExcelTitleDTO(
             stt=TitleSalaryExcel.STT,
@@ -153,6 +157,6 @@ def read_excel(file_bytes: bytes, folder_path:str) -> List[SalaryDTO]:
             )
             salary_dtos.append(salary_dto)
         
-        return salary_dtos    
+        return True, salary_dtos    
     except Exception as e:
         logger.error(f"Không tìm thấy cột: {str(e)}")

@@ -203,9 +203,6 @@ def check_safe_input(user_input: str):
         if not SAFE_PATTERN.match(c):
             return False, "Chứa ký tự không hợp lệ"
 
-    # if not SAFE_PATTERN.match(user_input):
-    #     return False, "Chứa ký tự không hợp lệ"
-
     # 2. Danh sách từ khóa nguy hiểm
     dangerous_keywords = [
         # Python
@@ -245,19 +242,5 @@ def verify_json_values(data, path=""):
 
     return errors
 
-def find_invalid_chars():
-    text = """@Lưu ý:@
-@- Theo quy định của pháp luật, từ 01/07/2025 mức đóng đoàn phí công đoàn hàng tháng giảm từ 1% xuống bằng 0.5% tiền lương
-đóng BHXH và tối đa không quá 10% lương cơ sở (tối đa 234,000).@
-@- Mọi thắc mắc Anh/chị vui lòng liên hệ Ms Hoàng Thị Hường – Tel: 0982359689 – Email:@
-@huong.ht@capella.com.vn.@
-@- CBNV có trách nhiệm bảo mật phần lương chi tiết của mình. Trường hợp tiết lộ cho bên thứ 3 hoặc cố tình tìm hiểu lương của
-người khác sẽ bị xử lý kỷ luật như trường hợp tiết lộ bí mật kinh doanh của Công ty./.@"""
-
-    ALLOWED_EXTRA = r"@+\-_%\.,;:!?()\[\]{}–—…`'\"/\n\r\u00A0"
-    SAFE_PATTERN = regex.compile(
-    rf"^[\p{{L}}\p{{N}}\p{{Zs}}{regex.escape(ALLOWED_EXTRA)}]*$",
-    regex.UNICODE)
-    print(sorted(set(c for c in text if not SAFE_PATTERN.match(c))))
 
 

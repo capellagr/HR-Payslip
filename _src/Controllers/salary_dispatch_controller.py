@@ -7,7 +7,10 @@ from Applications.excel_reader import read_excel
 def send_salary_notification(mailuser:str, mailpass:str, mailfrom:str, folder_path:str, file_bytes: bytes)-> tuple[bytes, int, int]:
     try:
         # Đọc file excel
-        salary_dtos = read_excel(file_bytes, folder_path)
+        isVerify, salary_dtos = read_excel(file_bytes, folder_path)
+        if not isVerify:
+            messagebox.showwarning("Cấu hình nguy hiểm", "File cấu hình userconfig.json chứa ký tự đặc biệt và từ khóa nguy hiểm. Vui lòng báo lại quản trị viên.")
+            return
         if not salary_dtos:
            messagebox.showerror("Lỗi đọc file","Lỗi đọc file excel. Vui lòng liên hệ quản trị viên")
            return

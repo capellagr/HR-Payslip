@@ -5,7 +5,7 @@ from Applications.log_writer import logger
 from tkinter import filedialog, messagebox, ttk
 from Controllers.salary_dispatch_controller import send_salary_notification
 from Applications.appconfig_helper import read_appconfig
-from Models.constants import find_invalid_chars
+
 
 #Khơi tạo giao diện
 root = tk.Tk()
@@ -50,7 +50,6 @@ def send_email():
 
     #Tạo hàm xử lý logic trong thread
     def run_task():
-        find_invalid_chars()
         email = username_entry.get()
         password = password_entry.get()
         email_from = email_from_entry.get()

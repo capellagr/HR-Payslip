@@ -1,4 +1,5 @@
 import os
+from tkinter import messagebox
 from Applications.log_writer import logger
 import math
 from typing import List
@@ -529,7 +530,10 @@ class PayslipGenerator:
         results = []
 
         #Đọc cấu hình tiêu đề pdf từ file config
-        userconfig = read_userconfig(folder_path)
+        isVerify, userconfig = read_userconfig(folder_path)
+        if not isVerify:
+            messagebox.showwarning("Cấu hình nguy hiểm", "File cấu hình userconfig.json chứa ký tự đặc biệt và từ khóa nguy hiểm. Vui lòng báo lại quản trị viên.")
+            return
         pdf_template = userconfig.cau_hinh_pdf if userconfig else None
 
         for salary_dto in salary_dtos:
